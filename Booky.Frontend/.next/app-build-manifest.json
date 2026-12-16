@@ -1,0 +1,31 @@
+{
+  "pages": {
+    "/layout": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/css/app/layout.css",
+      "static/chunks/app/layout.js"
+    ],
+    "/(customerFacing)/layout": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/(customerFacing)/layout.js"
+    ],
+    "/(customerFacing)/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/css/app/(customerFacing)/page.css",
+      "static/chunks/app/(customerFacing)/page.js"
+    ],
+    "/api/edgestore/[...edgestore]/route": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/api/edgestore/[...edgestore]/route.js"
+    ],
+    "/api/getProductReview/[productid]/route": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/api/getProductReview/[productid]/route.js"
+    ]
+  }
+}
