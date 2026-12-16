@@ -18,13 +18,21 @@ public partial class MainWindow : Window
     {
         var client = new HttpClient
         {
-            BaseAddress = new Uri("http://localhost:5123")
+            BaseAddress = new Uri("http://localhost:5042")
         };
 
         var apiKey = Environment.GetEnvironmentVariable("BOOKY_INTERNAL_API_KEY");
         if (!string.IsNullOrWhiteSpace(apiKey))
         {
+            client.DefaultRequestHeaders.Remove("X-Internal-Key");
             client.DefaultRequestHeaders.Add("X-Internal-Key", apiKey);
+        }
+
+        var warehouseKey = Environment.GetEnvironmentVariable("BOOKY_WAREHOUSE_API_KEY");
+        if (!string.IsNullOrWhiteSpace(warehouseKey))
+        {
+            client.DefaultRequestHeaders.Remove("X-Warehouse-Key");
+            client.DefaultRequestHeaders.Add("X-Warehouse-Key", warehouseKey);
         }
 
         return client;

@@ -64,9 +64,10 @@ public class ProductService(AppDbContext db, IHttpClientFactory httpClientFactor
 
     public Task<ProductDto?> GetByNameAsync(string name, CancellationToken ct = default)
     {
+        var trimmedName = name.Trim();
         return db.Products
                 .AsNoTracking()
-                .Where(p => p.Name == name)
+                .Where(p => EF.Functions.Like(p.Name,  trimmedName))
                 .Select(ToDto)
                 .FirstOrDefaultAsync(ct);
     }
