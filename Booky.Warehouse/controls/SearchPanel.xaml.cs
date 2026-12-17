@@ -6,7 +6,7 @@ namespace Warehouse;
 
 public partial class SearchPanel : UserControl
 {
-    private BookSearchService? _bookSearch;
+    private ProductSearchService? _bookSearch;
 
     public event EventHandler<ProductDto>? BookFound;
 
@@ -15,7 +15,7 @@ public partial class SearchPanel : UserControl
         InitializeComponent();
     }
 
-    public void Initialize(BookSearchService bookSearch) => _bookSearch = bookSearch;
+    public void Initialize(ProductSearchService bookSearch) => _bookSearch = bookSearch;
 
     private async void SearchButton_Click(object sender, RoutedEventArgs e)
     {

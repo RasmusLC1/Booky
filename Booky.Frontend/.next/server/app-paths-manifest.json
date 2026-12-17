@@ -1,5 +1,1 @@
-{
-  "/api/getProductReview/[productid]/route": "app/api/getProductReview/[productid]/route.js",
-  "/api/edgestore/[...edgestore]/route": "app/api/edgestore/[...edgestore]/route.js",
-  "/(customerFacing)/page": "app/(customerFacing)/page.js"
-}
+{}

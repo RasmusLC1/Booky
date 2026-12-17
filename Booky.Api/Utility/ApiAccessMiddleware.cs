@@ -29,6 +29,7 @@ public sealed class ApiAccessMiddleware(RequestDelegate next)
 
     private static async Task<bool> ValidateWarehouseAsync(HttpContext ctx, IConfiguration config)
     {
+
         if (IsValidKey(ctx, config["WarehouseApiKey"], "X-Warehouse-Key"))
             return true;
 
