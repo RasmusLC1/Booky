@@ -1,5 +1,7 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
+using Booky.Contracts;
+
 public sealed record CreateProductRequest(
     string Name,
     string Author,
@@ -10,15 +12,6 @@ public sealed record CreateProductRequest(
     string ImagePath
     );
 
-public sealed record UpdateProductRequest(
-    string Name,
-    string Author,
-    string Description,
-    string Category,
-    int PriceInCents,
-    string? FilePath,
-    string? ImagePath
-);
 
 public class ProductService(AppDbContext db, IHttpClientFactory httpClientFactory)
 {
