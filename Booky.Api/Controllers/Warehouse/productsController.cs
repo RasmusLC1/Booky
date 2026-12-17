@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Booky.Contracts;
 
-
 [ApiController]
 [Route("api/warehouse/products")]
 public class WarehouseProductsController(ProductService products) : ProductControllerBase(products)
@@ -15,6 +14,11 @@ public class WarehouseProductsController(ProductService products) : ProductContr
         var validationResult = ValidateInput(req, id);
         if (validationResult is not null)
         {
+            var message = validationResult is BadRequestObjectResult badReq
+                ? badReq.Value?.ToString()
+                : validationResult.ToString();
+
+            Console.WriteLine($"Validation failed: {message}");
             return validationResult;
         }
 
@@ -34,7 +38,7 @@ public class WarehouseProductsController(ProductService products) : ProductContr
             return BadRequest("Name, Author, and Category are required.");
         }
 
-        if (!ValidatePrice(req.PriceInCents))
+        if (!IsValidPrice(req.PriceInCents))
         {
             return BadRequest("Price cannot be negative.");
         }
@@ -42,15 +46,7 @@ public class WarehouseProductsController(ProductService products) : ProductContr
         return null;
     }
 
+    private static bool IsValidPrice(int price) => price >= 0;
 
-    private bool ValidatePrice(int price)
-    {
-        return price < 0;
-    }
-
-    private bool ValidateString(string value)
-    {
-        return string.IsNullOrWhiteSpace(value);
-    }
-
+    private static bool ValidateString(string? value) => string.IsNullOrWhiteSpace(value);
 }

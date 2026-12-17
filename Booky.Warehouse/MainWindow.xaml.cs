@@ -10,6 +10,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        Search.Initialize(new ProductSearchService(SharedHttpClient));
+        Search.Initialize(
+            new ProductSearchService(SharedHttpClient),
+            new ProductUpdateService(SharedHttpClient));
     }
 }
