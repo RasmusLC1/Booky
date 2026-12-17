@@ -50,15 +50,6 @@ public class FrontendProductsController(ProductService products) : ProductContro
         return updated ? NoContent() : NotFound();
     }
 
-    [HttpPut("{id}")]
-    public async Task<IActionResult> Update(
-        string id,
-        UpdateProductRequest req,
-        CancellationToken ct = default)
-    {
-        var updated = await products.UpdateAsync(id, req, ct);
-        return updated ? NoContent() : NotFound();
-    }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(string id, CancellationToken ct = default)

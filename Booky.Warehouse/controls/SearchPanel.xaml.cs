@@ -1,6 +1,7 @@
 using System.Net.Http;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace Warehouse;
 
@@ -17,7 +18,21 @@ public partial class SearchPanel : UserControl
 
     public void Initialize(ProductSearchService bookSearch) => _bookSearch = bookSearch;
 
+    private async void SearchBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Return)
+            return;
+
+        e.Handled = true;
+        await ExecuteSearchAsync();
+    }
+
     private async void SearchButton_Click(object sender, RoutedEventArgs e)
+    {
+        await ExecuteSearchAsync();
+    }
+
+    private async Task ExecuteSearchAsync()
     {
         if (_bookSearch is null) return;
 
@@ -27,15 +42,18 @@ public partial class SearchPanel : UserControl
 
             if (product is null)
             {
+                ProductGrid.ItemsSource = null;
                 ResultText.Text = $"No book found matching '{SearchBox.Text}'.";
                 return;
             }
 
-            ResultText.Text = $"Found: {product.Name} by {product.Author} (ID: {product.Id})";
+            ProductGrid.ItemsSource = new[] { product };
+            ResultText.Text = $"Found: {product.Name} by {product.Author}";
             BookFound?.Invoke(this, product);
         }
         catch (HttpRequestException ex)
         {
+            ProductGrid.ItemsSource = null;
             ResultText.Text = $"API request failed: {ex.Message}";
         }
     }
