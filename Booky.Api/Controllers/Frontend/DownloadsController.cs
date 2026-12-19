@@ -13,7 +13,7 @@ public class DownloadsController(DownloadService downloadService) : ControllerBa
     [HttpPost("verification")]
     public async Task<IActionResult> Create(CreateVerificationRequest req, CancellationToken ct = default)
     {
-        var email = Request.Headers["X-Customer-Email"].ToString();
+        var email = Request.Headers["X-User-Email"].ToString();
         var result = await downloadService.CreateVerificationAsync(email, req.ProductId, ct);
         return result.IsSuccess
             ? Ok(new { id = result.Value })
@@ -32,7 +32,7 @@ public class DownloadsController(DownloadService downloadService) : ControllerBa
     [HttpGet("my-orders")]
     public async Task<IActionResult> MyOrders(CancellationToken ct = default)
     {
-        var email = Request.Headers["X-Customer-Email"].ToString();
+        var email = Request.Headers["X-User-Email"].ToString();
         var result = await downloadService.GetMyOrdersAsync(email, ct);
         return result.IsSuccess
             ? Ok(result.Value)

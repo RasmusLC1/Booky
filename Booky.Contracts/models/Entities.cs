@@ -44,11 +44,11 @@ public sealed record AdminProductDto(
     );
 
 public sealed record SalesStatsDto(long TotalCents, int NumberOfSales);
-public sealed record CustomerStatsDto(int UserCount, long TotalOrderCents);
+public sealed record UserStatsDto(int UserCount, long TotalOrderCents);
 public sealed record ProductStatsDto(int ActiveCount, int InactiveCount);
 public sealed record AdminDashboardDto(
     SalesStatsDto Sales,
-    CustomerStatsDto Customers,
+    UserStatsDto Users,
     ProductStatsDto Products
     );
 
@@ -61,7 +61,7 @@ public sealed record AdminOrderDto(
 
 
 
-public sealed record AdminCustomerDto(
+public sealed record AdminUserDto(
     string Id,
     string Email,
     string Username,
@@ -74,6 +74,7 @@ public class Employee : ITimestamped
     public string Id {get; set; } = Guid.NewGuid().ToString();
     public string Email {get; set;} = "";
     public string Password { get; set; } = "";   // hash, never plaintext
+    public string Name {get; set;} = "";
     public string Role {get; set; } = "";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
@@ -83,12 +84,12 @@ public class EmployeeDto
 {
     public string Id { get; set; } = "";
     public string Email { get; set; } = "";
-    public string Username { get; set; } = "";
+    public string name { get; set; } = "";
     public string Role {get; set;} = "";
     public DateTime CreatedAt { get; set; }
 }
 
-public class Customer : ITimestamped
+public class User : ITimestamped
 {
     public string Id { get; set; } = Guid.NewGuid().ToString();
     public string Email { get; set; } = "";
@@ -102,7 +103,7 @@ public class Customer : ITimestamped
     public List<Review> Reviews { get; set; } = [];
 }
 
-public class CustomerDto
+public class UserDto
 {
     public string Id { get; set; } = "";
     public string Email { get; set; } = "";
@@ -119,7 +120,7 @@ public class Order : ITimestamped
 
     public string UserId { get; set; } = "";
     public string ProductId { get; set; } = "";
-    public Customer Customer { get; set; } = null!;
+    public User User { get; set; } = null!;
     public Product Product { get; set; } = null!;
 }
 
@@ -135,7 +136,7 @@ public class Review : ITimestamped
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
     public Product Product { get; set; } = null!;
-    public Customer Customer { get; set; } = null!;
+    public User User { get; set; } = null!;
 }
 
 public class DownloadVerification
@@ -153,7 +154,7 @@ public class PasswordReset
     public string UserId { get; set; } = "";
     public string Token { get; set; } = "";
     public DateTime ExpiresAt { get; set; }
-    public Customer Customer { get; set; } = null!;
+    public User User { get; set; } = null!;
 }
 
 public class DownloadPayload

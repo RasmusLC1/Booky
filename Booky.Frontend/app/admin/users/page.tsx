@@ -16,7 +16,7 @@ import {
 import { MoreVertical } from "lucide-react";
 import { DeleteDropDownItem } from "./_components/UserActions";
 
-interface AdminCustomerDto {
+interface AdminUserDto {
   id: string;
   email: string;
   username: string;
@@ -24,7 +24,7 @@ interface AdminCustomerDto {
   totalSpentCents: number;
 }
 
-async function getUsers(): Promise<AdminCustomerDto[]> {
+async function getUsers(): Promise<AdminUserDto[]> {
   const res = await fetch(`${process.env.API_URL}/api/admin/users`, {
     headers: {
       "X-Internal-Key": process.env.INTERNAL_API_KEY!,
@@ -36,13 +36,13 @@ async function getUsers(): Promise<AdminCustomerDto[]> {
     throw new Error(`Failed to fetch users: ${res.status}`);
   }
 
-  return (await res.json()) as AdminCustomerDto[];
+  return (await res.json()) as AdminUserDto[];
 }
 
 export default function UsersPage() {
   return (
     <>
-      <PageHeader>Customers</PageHeader>
+      <PageHeader>Users</PageHeader>
       <UsersTable />
     </>
   );

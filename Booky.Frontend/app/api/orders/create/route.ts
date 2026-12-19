@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
       headers: {
         "Content-Type": "application/json",
         "X-Internal-Key": process.env.INTERNAL_API_KEY!,
-        "X-Customer-Email": session.user.email,
+        "X-User-Email": session.user.email,
       },
       body: JSON.stringify(body),
     });

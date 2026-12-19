@@ -16,6 +16,7 @@ builder.Services.AddHttpClient();
 builder.Services.AddControllers();
 builder.Services.AddSingleton<ValidateFrontend>();
 builder.Services.AddSingleton<ValidateWarehouse>();
+builder.Services.AddSingleton<CredentialService>();
 
 
 var app = builder.Build();

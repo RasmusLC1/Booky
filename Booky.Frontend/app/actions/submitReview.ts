@@ -32,7 +32,7 @@
 // const userEmail = session.user?.email;
 
 // if (!userEmail) {
-//   return { error: { user: "Customer email is missing" } };
+//   return { error: { user: "User email is missing" } };
 // }
 
 // const user = await db.user.findUnique({
@@ -40,7 +40,7 @@
 // });
 
 // if (!user) {
-//   return { error: { user: "Customer not found" } };
+//   return { error: { user: "User not found" } };
 // }
 
 // // 4. Check if a review already exists for this user and product

@@ -3,14 +3,14 @@ using Xunit;
 
 public class PasswordResetServiceTests
 {
-    private static async Task<Customer> SeedUserAsync(
+    private static async Task<User> SeedUserAsync(
         AppDbContext db,
         string id = "u1",
         string email = "user@example.com",
         string username = "reader",
         string initialPassword = "old-password")
     {
-        var user = new Customer
+        var user = new User
         {
             Id = id,
             Email = email,
@@ -181,7 +181,7 @@ public class PasswordResetServiceTests
         });
         await db.Context.SaveChangesAsync();
 
-        // Temporarily suspend FK checks in SQLite so the Customer row can be removed while leaving the reset row behind
+        // Temporarily suspend FK checks in SQLite so the User row can be removed while leaving the reset row behind
         await db.Context.Database.ExecuteSqlRawAsync("PRAGMA foreign_keys = OFF;");
         await db.Context.Users.Where(u => u.Id == user.Id).ExecuteDeleteAsync();
         await db.Context.Database.ExecuteSqlRawAsync("PRAGMA foreign_keys = ON;");
@@ -191,7 +191,7 @@ public class PasswordResetServiceTests
 
         Assert.False(result.Success);
         Assert.NotNull(result.Errors);
-        Assert.Equal("Customer not found.", result.Errors["user"]);
+        Assert.Equal("User not found.", result.Errors["user"]);
     }
 
     [Fact]

@@ -10,7 +10,7 @@ public class OrdersController(OrderService orders, IConfiguration config) : Cont
     public async Task<IActionResult> Create(CreateOrderRequest request)
     {
         var key = Request.Headers["X-Internal-Key"].ToString();
-        var email = Request.Headers["X-Customer-Email"].ToString();
+        var email = Request.Headers["X-User-Email"].ToString();
 
         if (key != config["InternalApiKey"] || string.IsNullOrEmpty(email))
             return Unauthorized(new { error = "Not logged in" });

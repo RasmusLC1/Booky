@@ -26,5 +26,5 @@ public abstract class ProductControllerBase(ProductService products) : Controlle
 
     [HttpGet("all")]
     public async Task<IActionResult> All(CancellationToken ct = default)
-        => Ok(await products.GetAllAsync(ct));
+        => Ok(await Products.GetAllAsync(ct));
 }

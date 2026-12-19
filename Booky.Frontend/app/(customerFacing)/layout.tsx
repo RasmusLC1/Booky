@@ -1,7 +1,7 @@
 import { Nav, NavLink } from "../../components/ui/Nav";
 import SignInOrOutButton from "./_components/SignInAndOut";
 
-export default function CustomerLayout({
+export default function UserLayout({
   children,
 }: {
   children: React.ReactNode;

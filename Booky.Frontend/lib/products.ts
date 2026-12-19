@@ -41,7 +41,7 @@ export async function fetchMyOrders(): Promise<OrderWithProduct[]> {
   const res = await fetch(`${process.env.API_URL}/api/downloads/my-orders`, {
     headers: {
       "X-Internal-Key": process.env.INTERNAL_API_KEY!,
-      "X-Customer-Email": session.user.email,
+      "X-User-Email": session.user.email,
     },
     cache: "no-store",
   })

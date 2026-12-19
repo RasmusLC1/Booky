@@ -22,7 +22,7 @@ public class WarehouseProductsController(ProductService products) : ProductContr
             return validationResult;
         }
 
-        var updated = await products.UpdateAsync(id, req, ct);
+        var updated = await Products.UpdateAsync(id, req, ct);
         return updated ? NoContent() : NotFound();
     }
 

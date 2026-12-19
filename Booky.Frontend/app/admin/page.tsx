@@ -55,7 +55,7 @@ export default async function AdminDashboard() {
       />
 
       <DashboardCard
-        title="Customer"
+        title="User"
         subtitle={`${formatCurrency(averageValuePerUser)} Average Value`}
         body={formatNumber(customers.userCount)}
       />

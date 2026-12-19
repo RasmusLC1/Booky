@@ -24,7 +24,7 @@ public class AdminService(AppDbContext db)
 
         return new AdminDashboardDto(
             Sales: new SalesStatsDto(totalOrderCents, orderCount),
-            Customers: new CustomerStatsDto(userCount, totalOrderCents),
+            Users: new UserStatsDto(userCount, totalOrderCents),
             Products: new ProductStatsDto(activeCount, inactiveCount));
     }
 
@@ -49,7 +49,7 @@ public class AdminService(AppDbContext db)
                 o.Id,
                 o.PriceInCents,
                 o.Product.Name,
-                o.Customer.Email))
+                o.User.Email))
             .ToListAsync(ct);
 }
 
@@ -68,12 +68,12 @@ public class AdminService(AppDbContext db)
             .ToListAsync(ct);
     }
 
-    public async Task<List<AdminCustomerDto>> GetAdminUsersAsync(CancellationToken ct = default)
+    public async Task<List<AdminUserDto>> GetAdminUsersAsync(CancellationToken ct = default)
     {
         return await db.Users
             .AsNoTracking()
             .OrderByDescending(u => u.CreatedAt)
-            .Select(u => new AdminCustomerDto(
+            .Select(u => new AdminUserDto(
                 u.Id,
                 u.Email,
                 u.Username,

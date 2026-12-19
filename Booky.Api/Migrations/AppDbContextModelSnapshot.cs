@@ -186,7 +186,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Reviews");
             });
 
-        modelBuilder.Entity("Customer", b =>
+        modelBuilder.Entity("User", b =>
             {
                 b.Property<string>("Id")
                     .HasColumnType("TEXT");
@@ -239,7 +239,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                b.HasOne("Customer", "Customer")
+                b.HasOne("User", "User")
                     .WithMany("Orders")
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -247,18 +247,18 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Navigation("Product");
 
-                b.Navigation("Customer");
+                b.Navigation("User");
             });
 
         modelBuilder.Entity("PasswordReset", b =>
             {
-                b.HasOne("Customer", "Customer")
+                b.HasOne("User", "User")
                     .WithMany("PasswordResets")
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                b.Navigation("Customer");
+                b.Navigation("User");
             });
 
         modelBuilder.Entity("Review", b =>
@@ -269,7 +269,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("Customer", "Customer")
+                b.HasOne("User", "User")
                     .WithMany("Reviews")
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -277,7 +277,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Navigation("Product");
 
-                b.Navigation("Customer");
+                b.Navigation("User");
             });
 
         modelBuilder.Entity("Product", b =>
@@ -289,7 +289,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Reviews");
             });
 
-        modelBuilder.Entity("Customer", b =>
+        modelBuilder.Entity("User", b =>
             {
                 b.Navigation("Orders");
 

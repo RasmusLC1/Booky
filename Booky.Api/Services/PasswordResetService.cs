@@ -55,7 +55,7 @@ public class PasswordResetService(AppDbContext db)
 
         if (user is null)
         {
-            errors["user"] = "Customer not found.";
+            errors["user"] = "User not found.";
             return new(false, errors);
         }
 

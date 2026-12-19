@@ -72,7 +72,7 @@ public class DownloadService(AppDbContext db, IHttpClientFactory httpClientFacto
             return ServiceResult<string>.Fail(StatusCodes.Status400BadRequest, "Product ID is required");
 
         var owns = await db.Orders.AnyAsync(
-            o => o.ProductId == productId && o.Customer.Email == normalizedEmail, ct);
+            o => o.ProductId == productId && o.User.Email == normalizedEmail, ct);
 
         if (!owns)
             return ServiceResult<string>.Fail(
@@ -104,11 +104,11 @@ public class DownloadService(AppDbContext db, IHttpClientFactory httpClientFacto
         if (!await db.Users.AnyAsync(u => u.Email == normalizedEmail, ct))
             return ServiceResult<OrderHistoryResponseDto>.Fail(
                 StatusCodes.Status404NotFound,
-                "Customer not found");
+                "User not found");
 
         var orders = await db.Orders
             .AsNoTracking()
-            .Where(o => o.Customer.Email == normalizedEmail)
+            .Where(o => o.User.Email == normalizedEmail)
             .Select(o => new
             {
                 o.Id,
@@ -161,7 +161,7 @@ public class DownloadService(AppDbContext db, IHttpClientFactory httpClientFacto
 
         var orders = await db.Orders
             .AsNoTracking()
-            .Where(o => o.Customer.Email == normalizedEmail)
+            .Where(o => o.User.Email == normalizedEmail)
             .OrderByDescending(o => o.CreatedAt)
             .Select(o => new
             {
@@ -263,6 +263,6 @@ public class DownloadService(AppDbContext db, IHttpClientFactory httpClientFacto
 
         return await db.Orders
             .AsNoTracking()
-            .AnyAsync(o => o.ProductId == productId && o.Customer.Email == normalizedEmail, ct);
+            .AnyAsync(o => o.ProductId == productId && o.User.Email == normalizedEmail, ct);
     }
 }

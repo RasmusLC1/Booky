@@ -57,7 +57,7 @@ async function OrdersTable() {
       <TableHeader>
         <TableRow>
           <TableHead>Product</TableHead>
-          <TableHead>Customer</TableHead>
+          <TableHead>User</TableHead>
           <TableHead>Price Paid</TableHead>
           <TableHead className="w-0">
             <span className="sr-only">Actions</span>

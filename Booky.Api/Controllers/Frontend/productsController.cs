@@ -6,16 +6,16 @@ public class FrontendProductsController(ProductService products) : ProductContro
 {
     [HttpGet("popular")]
     public async Task<IActionResult> Popular([FromQuery] int take = 3, CancellationToken ct = default)
-        => Ok(await products.GetPopularAsync(take, ct));
+        => Ok(await Products.GetPopularAsync(take, ct));
 
     [HttpGet("newest")]
     public async Task<IActionResult> Newest([FromQuery] int take = 3, CancellationToken ct = default)
-        => Ok(await products.GetNewestAsync(take, ct));
+        => Ok(await Products.GetNewestAsync(take, ct));
 
     [HttpGet("{id}/download")]
     public async Task<IActionResult> Download(string id, CancellationToken ct = default)
     {
-        var file = await products.GetDownloadAsync(id, ct);
+        var file = await Products.GetDownloadAsync(id, ct);
         return file is null ? NotFound() : File(file.Bytes, file.ContentType, file.FileName);
     }
 
@@ -28,7 +28,7 @@ public class FrontendProductsController(ProductService products) : ProductContro
             return BadRequest(new { error = "All product fields are required." });
         }
 
-        var id = await products.CreateAsync(req, ct);
+        var id = await Products.CreateAsync(req, ct);
         return CreatedAtAction(nameof(byid), new { id }, new { id });
     }
 
@@ -40,7 +40,7 @@ public class FrontendProductsController(ProductService products) : ProductContro
         SetAvailabilityRequest req,
         CancellationToken ct = default)
     {
-        var updated = await products.SetAvailabilityAsync(id, req.IsAvailableForPurchase, ct);
+        var updated = await Products.SetAvailabilityAsync(id, req.IsAvailableForPurchase, ct);
         return updated ? NoContent() : NotFound();
     }
 
@@ -48,7 +48,7 @@ public class FrontendProductsController(ProductService products) : ProductContro
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(string id, CancellationToken ct = default)
     {
-        var deleted = await products.DeleteAsync(id, ct);
+        var deleted = await Products.DeleteAsync(id, ct);
         return deleted ? NoContent() : NotFound();
     }
 }
