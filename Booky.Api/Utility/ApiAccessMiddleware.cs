@@ -7,12 +7,13 @@ public sealed class ApiAccessMiddleware(RequestDelegate next)
         ValidateFrontend frontendValidation,
         ValidateWarehouse warehouseValidation)
     {
+        Console.WriteLine("LoginAsync called");
+        System.Console.WriteLine(ctx.Request.Path);
         if (!ctx.Request.Path.StartsWithSegments("/api"))
         {
             await next(ctx);
             return;
         }
-
         if (ctx.Request.Path.StartsWithSegments("/api/warehouse"))
         {
             // Login and any future auth endpoints must be reachable without a prior token/key
