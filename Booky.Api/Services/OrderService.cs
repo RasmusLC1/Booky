@@ -34,7 +34,7 @@ public class OrderService(AppDbContext db, ILogger<OrderService> logger)
 
         var user = await db.Users.SingleOrDefaultAsync(u => u.Email == userEmail);
         if (user is null)
-            return new(false, StatusCodes.Status404NotFound, "User not found");
+            return new(false, StatusCodes.Status404NotFound, "Customer not found");
 
         var order = new Order
         {
@@ -71,7 +71,7 @@ public class OrderService(AppDbContext db, ILogger<OrderService> logger)
             .FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedEmail, ct);
 
         if (user is null)
-            return (null, "User does not exist. Please create an account.", 404);
+            return (null, "Customer does not exist. Please create an account.", 404);
 
         await using var tx = await db.Database.BeginTransactionAsync(ct);
 

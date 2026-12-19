@@ -38,7 +38,7 @@ export async function loginVerification(
     headers: {
       "Content-Type": "application/json",
       "X-Internal-Key": process.env.INTERNAL_API_KEY!,
-      "X-User-Email": payload.email,
+      "X-Customer-Email": payload.email,
     },
     body: JSON.stringify(payload),
     cache: "no-store",

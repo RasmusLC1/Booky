@@ -224,7 +224,7 @@ dotnet test
 |---|---|
 | Every request returns 401 | `InternalApiKey` (API) and `INTERNAL_API_KEY` (frontend) differ, or the secret isn't set. Check with `dotnet user-secrets list`. |
 | "Internal Server Error" from the Next.js routes | The API isn't running, or `API_URL` has the wrong port. |
-| "User not found" when ordering | The logged-in user's email doesn't exist in `booky.db`. Sign up again after pointing the frontend at the API. |
+| "Customer not found" when ordering | The logged-in user's email doesn't exist in `booky.db`. Sign up again after pointing the frontend at the API. |
 | The frontend crashes on startup | A missing Upstash variable. The rate-limit middleware reads them on every request. |
 | `dotnet ef` says the build failed | Run `dotnet build` and read the actual compiler errors. |
 | Admin login always fails | The `$` characters in the hash weren't escaped (see above). |

@@ -2,7 +2,7 @@ using Xunit;
 
 public class AdminServiceTests
 {
-    private static User MakeUser(
+    private static Customer MakeUser(
         string id,
         string email,
         string? username = null,

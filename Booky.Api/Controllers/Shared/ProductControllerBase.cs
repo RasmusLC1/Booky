@@ -1,6 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-
 
 [ApiController]
 public abstract class ProductControllerBase(ProductService products) : ControllerBase
@@ -19,10 +17,14 @@ public abstract class ProductControllerBase(ProductService products) : Controlle
     [HttpGet("byid")]
     public async Task<IActionResult> byid([FromQuery] string id, CancellationToken ct = default)
     {
-        var product = await products.GetByIdAsync(id, ct);
+        var product = await Products.GetByIdAsync(id, ct);
         if (product is null)
             return NotFound();
 
         return Ok(product);
     }
+
+    [HttpGet("all")]
+    public async Task<IActionResult> All(CancellationToken ct = default)
+        => Ok(await products.GetAllAsync(ct));
 }

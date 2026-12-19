@@ -12,7 +12,7 @@ public class OrderServiceTests
             FilePath = "x", ImagePath = "x", Description = "x", Category = "c",
             Length = 1, IsAvailableForPurchase = available
         });
-        db.Users.Add(new User { Id = "u1", Email = "buyer@example.com", Username = "buyer", Password = "x" });
+        db.Users.Add(new Customer { Id = "u1", Email = "buyer@example.com", Username = "buyer", Password = "x" });
         await db.SaveChangesAsync();
     }
 

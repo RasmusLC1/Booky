@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
 
   if (!productid || !email) {
     return NextResponse.json(
-      { error: "Product ID and User ID are required" },
+      { error: "Product ID and Customer ID are required" },
       { status: 400 }
     );
   }
@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
       {
         headers: {
           "X-Internal-Key": process.env.INTERNAL_API_KEY!,
-          "X-User-Email": email,
+          "X-Customer-Email": email,
         },
         cache: "no-store",
       }

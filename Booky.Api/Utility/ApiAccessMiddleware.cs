@@ -15,8 +15,10 @@ public sealed class ApiAccessMiddleware(RequestDelegate next)
         if (ctx.Request.Path.StartsWithSegments("/api/warehouse")) // Validate the warehouse
         {
             if (!warehouseValidation.ValidateAPI(ctx))
+            {   
                 await RejectAsync(ctx, StatusCodes.Status401Unauthorized, "Invalid warehouse credentials");
                 return;
+            }
         }
 
         else if (!frontendValidation.ValidateAPI(ctx)) // Validate the frontend

@@ -12,7 +12,7 @@ public class OrdersApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         if (apiKey is not null)
             client.DefaultRequestHeaders.Add("X-Internal-Key", apiKey);
         if (userEmail is not null)
-            client.DefaultRequestHeaders.Add("X-User-Email", userEmail);
+            client.DefaultRequestHeaders.Add("X-Customer-Email", userEmail);
         return client;
     }
 
@@ -28,7 +28,7 @@ public class OrdersApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-        db.Users.Add(new User
+        db.Users.Add(new Customer
         {
             Id = userId,
             Email = email,
@@ -138,6 +138,6 @@ public class OrdersApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
         var body = await res.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal("User does not exist. Please create an account.", body.GetProperty("message").GetString());
+        Assert.Equal("Customer does not exist. Please create an account.", body.GetProperty("message").GetString());
     }
 }

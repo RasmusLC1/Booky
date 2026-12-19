@@ -12,12 +12,6 @@ public class FrontendProductsController(ProductService products) : ProductContro
     public async Task<IActionResult> Newest([FromQuery] int take = 3, CancellationToken ct = default)
         => Ok(await products.GetNewestAsync(take, ct));
 
-
-
-    [HttpGet("all")]
-    public async Task<IActionResult> All(CancellationToken ct = default)
-        => Ok(await products.GetAllAsync(ct));
-
     [HttpGet("{id}/download")]
     public async Task<IActionResult> Download(string id, CancellationToken ct = default)
     {

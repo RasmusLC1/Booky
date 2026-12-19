@@ -37,7 +37,7 @@ export default async function SuccessPage({
   if (isSuccess && email) {
     const verRes = await fetch(`${process.env.API_URL}/api/downloads/verification`, {
       method: "POST",
-      headers: apiHeaders({ "X-User-Email": email }),
+      headers: apiHeaders({ "X-Customer-Email": email }),
       body: JSON.stringify({ productId }),
       cache: "no-store",
     });

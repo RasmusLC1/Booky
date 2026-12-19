@@ -9,7 +9,7 @@ export async function getUserIdFromSession(): Promise<string> {
   const session = await getServerSession();
 
   if (!session?.user?.email) {
-    throw new Error("User is not authenticated");
+    throw new Error("Customer is not authenticated");
   }
 
   const res = await fetch(
@@ -18,7 +18,7 @@ export async function getUserIdFromSession(): Promise<string> {
   );
 
   if (res.status === 404) {
-    throw new Error("User not found");
+    throw new Error("Customer not found");
   }
 
   if (!res.ok) {

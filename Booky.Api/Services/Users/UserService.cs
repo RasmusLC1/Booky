@@ -6,7 +6,7 @@ public record LoginResult(bool Success, string? Field = null, string? Error = nu
 
 public class UserService(AppDbContext db)
 {
-    private static readonly Expression<Func<User, UserDto>> ToDto = u => new UserDto
+    private static readonly Expression<Func<Customer, CustomerDto>> ToDto = u => new CustomerDto
     {
         Id = u.Id,
         Email = u.Email,
@@ -39,7 +39,7 @@ public class UserService(AppDbContext db)
 
         var randomPassword = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
 
-        db.Users.Add(new User
+        db.Users.Add(new Customer
         {
             Email = email,
             Username = username,
@@ -63,7 +63,7 @@ public class UserService(AppDbContext db)
         if (errors.Count > 0)
             return new(false, errors);
 
-        db.Users.Add(new User
+        db.Users.Add(new Customer
         {
             Email = email,
             Username = username,
@@ -82,7 +82,7 @@ public class UserService(AppDbContext db)
         return new(true);
     }
 
-    public async Task<UserDto?> GetByEmailAsync(string email, CancellationToken ct = default)
+    public async Task<CustomerDto?> GetByEmailAsync(string email, CancellationToken ct = default)
     {
         var normalizedEmail = email.Trim().ToLowerInvariant();
         if (string.IsNullOrEmpty(normalizedEmail))

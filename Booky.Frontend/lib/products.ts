@@ -41,7 +41,7 @@ export async function fetchMyOrders(): Promise<OrderWithProduct[]> {
   const res = await fetch(`${process.env.API_URL}/api/downloads/my-orders`, {
     headers: {
       "X-Internal-Key": process.env.INTERNAL_API_KEY!,
-      "X-User-Email": session.user.email,
+      "X-Customer-Email": session.user.email,
     },
     cache: "no-store",
   })
@@ -51,7 +51,7 @@ export async function fetchMyOrders(): Promise<OrderWithProduct[]> {
 
 export async function fetchProductById(id: string): Promise<Product | null> {
   const res = await fetch(
-    `${process.env.API_URL}/api/products/specific?id=${encodeURIComponent(id)}`,
+    `${process.env.API_URL}/api/products/byid?id=${encodeURIComponent(id)}`,
     {
       headers: { "X-Internal-Key": process.env.INTERNAL_API_KEY! },
       cache: "no-store",
@@ -59,7 +59,10 @@ export async function fetchProductById(id: string): Promise<Product | null> {
   )
 
   if (res.status === 404) return null
-  if (!res.ok) throw new Error(`Products API returned ${res.status}`)
+  if (!res.ok) {
+    const body = await res.text()
+    throw new Error(`Products API returned ${res.status}: ${body}`)
+  }
 
   return res.json()
 }

@@ -20,13 +20,13 @@ public class ReviewsController(AppDbContext db) : ControllerBase
     [HttpGet("{productId}/mine")]
     public async Task<IActionResult> GetMine(string productId)
     {
-        var email = Request.Headers["X-User-Email"].ToString().Trim().ToLowerInvariant();
+        var email = Request.Headers["X-Customer-Email"].ToString().Trim().ToLowerInvariant();
         if (string.IsNullOrEmpty(email))
             return Unauthorized(new { error = "Not logged in" });
 
         var review = await db.Reviews
             .AsNoTracking()
-            .Where(r => r.ProductId == productId && r.User.Email == email)
+            .Where(r => r.ProductId == productId && r.Customer.Email == email)
             .OrderByDescending(r => r.CreatedAt)
             .Select(r => new { rating = r.Rating })
             .FirstOrDefaultAsync();

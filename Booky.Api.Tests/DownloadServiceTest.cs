@@ -4,7 +4,7 @@ using Xunit;
 
 public class DownloadServiceTests
 {
-    private static User MakeUser(string id = "u1", string email = "buyer@example.com") =>
+    private static Customer MakeUser(string id = "u1", string email = "buyer@example.com") =>
         new()
         {
             Id = id,
