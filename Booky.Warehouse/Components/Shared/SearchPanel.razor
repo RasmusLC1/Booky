@@ -1,0 +1,156 @@
+@rendermode InteractiveServer
+@using Booky.Contracts
+@using Booky.Warehouse.Models
+
+<div class="p-3">
+    <div class="d-flex gap-2 mb-2">
+        <input type="text"
+               class="form-control"
+               placeholder="Search by book name..."
+               @bind="_searchQuery"
+               @bind:event="oninput"
+               @onkeydown="HandleKeyDown"
+               disabled="@_isBusy" />
+
+        <button type="button"
+                class="btn btn-primary"
+                @onclick="ExecuteSearchAsync"
+                disabled="@_isBusy">
+            Search
+        </button>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(_resultMessage))
+    {
+        <div class="mb-2">@_resultMessage</div>
+    }
+
+    @if (_rows.Count > 0)
+    {
+        <div class="table-responsive mb-3">
+            <table class="table table-bordered table-sm align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Author</th>
+                        <th>Category</th>
+                        <th>Price (Cents)</th>
+                        <th>Length</th>
+                        <th>Available</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in _rows)
+                    {
+                        <tr class="@(ReferenceEquals(row, _selectedRow) ? "table-active" : null)"
+                            @onclick="() => _selectedRow = row">
+                            <td>@row.Id</td>
+                            <td><input class="form-control form-control-sm" @bind="row.Name" /></td>
+                            <td><input class="form-control form-control-sm" @bind="row.Author" /></td>
+                            <td><input class="form-control form-control-sm" @bind="row.Category" /></td>
+                            <td><input type="number" class="form-control form-control-sm" @bind="row.PriceInCents" /></td>
+                            <td><input type="number" class="form-control form-control-sm" @bind="row.Length" /></td>
+                            <td class="text-center">
+                                <input type="checkbox" class="form-check-input" @bind="row.IsAvailableForPurchase" />
+                            </td>
+                            <td><input class="form-control form-control-sm" @bind="row.Description" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <button type="button"
+            class="btn btn-success"
+            @onclick="UpdateSelectedAsync"
+            disabled="@(!CanUpdate)">
+        Update Product
+    </button>
+</div>
+
+@code {
+    [Inject] private ProductSearchService BookSearch { get; set; } = default!;
+    [Inject] private ProductUpdateService? ProductUpdate { get; set; }
+    [Parameter] public EventCallback<ProductDto> OnBookFound { get; set; }
+
+    private readonly List<EditableProductRow> _rows = [];
+    private EditableProductRow? _selectedRow;
+    private string _searchQuery = string.Empty;
+    private string _resultMessage = string.Empty;
+    private bool _isBusy;
+
+    private bool CanUpdate => !_isBusy && ProductUpdate is not null && _rows.Count > 0;
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await ExecuteSearchAsync();
+        }
+    }
+
+    private async Task ExecuteSearchAsync()
+    {
+        _isBusy = true;
+        try
+        {
+            var product = await BookSearch.FindByNameAsync(_searchQuery);
+            _rows.Clear();
+            _selectedRow = null;
+
+            if (product is null)
+            {
+                _resultMessage = $"No book found matching '{_searchQuery}'.";
+                return;
+            }
+
+            var row = EditableProductRow.FromDto(product);
+            _rows.Add(row);
+            _selectedRow = row;
+            _resultMessage = $"Found: {product.Name} by {product.Author}";
+
+            if (OnBookFound.HasDelegate)
+            {
+                await OnBookFound.InvokeAsync(product);
+            }
+        }
+        catch (HttpRequestException ex)
+        {
+            _rows.Clear();
+            _selectedRow = null;
+            _resultMessage = $"API request failed: {ex.Message}";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    private async Task UpdateSelectedAsync()
+    {
+        if (ProductUpdate is null) return;
+
+        var row = _selectedRow ?? _rows.FirstOrDefault();
+        if (row is null) return;
+
+        _isBusy = true;
+        try
+        {
+            var success = await ProductUpdate.UpdateProductAsync(row.Id, row.ToUpdateRequest());
+            _resultMessage = success
+                ? $"Updated '{row.Name}' (ID: {row.Id})."
+                : $"Could not update '{row.Name}' (not found or invalid input).";
+        }
+        catch (HttpRequestException ex)
+        {
+            _resultMessage = $"Update failed: {ex.Message}";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+}

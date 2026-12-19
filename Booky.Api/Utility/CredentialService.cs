@@ -11,11 +11,19 @@ public sealed class CredentialService
     // storedHash is null when no account matched the email
     public LoginResult Verify(string? storedHash, string password)
     {
-        if (storedHash is null)
+        if (string.IsNullOrWhiteSpace(storedHash))
             return new(false, "email", "Email does not exist");
-        if (!BCrypt.Net.BCrypt.Verify(password, storedHash))
-            return new(false, "password", "Invalid password");
 
-        return new(true);
+        try
+        {
+            if (!BCrypt.Net.BCrypt.Verify(password, storedHash))
+                return new(false, "password", "Invalid password");
+
+            return new(true);
+        }
+        catch (BCrypt.Net.SaltParseException)
+        {
+            return new(false, "password", "Invalid password");
+        }
     }
 }

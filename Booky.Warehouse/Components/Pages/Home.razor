@@ -1,0 +1,17 @@
+@page "/"
+@inject TokenStore Tokens
+@inject NavigationManager Nav
+
+<PageTitle>Booky Warehouse</PageTitle>
+
+@if (Tokens.IsLoggedIn)
+{
+    <h3>Product search</h3>
+    <SearchPanel />
+}
+else
+{
+    <h3>Booky Warehouse</h3>
+    <p>Please log in to manage products.</p>
+    <a href="login" class="btn btn-primary">Log in</a>
+}

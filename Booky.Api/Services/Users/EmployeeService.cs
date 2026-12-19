@@ -13,5 +13,4 @@ public class EmployeeService(AppDbContext db, CredentialService credentials)
 
         return credentials.Verify(hash, password);
     }
-    // UpdateAsync as before
 }

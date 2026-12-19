@@ -1,29 +1,16 @@
-using Microsoft.EntityFrameworkCore;
-using Backend.Api.Utility;
+using Backend.Api.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
-var connectionString = builder.Configuration.GetConnectionString("Default") ?? "Data Source=booky.db";
 
-builder.Services.AddDbContext<AppDbContext>(o =>
-    o.UseSqlite(connectionString));
-builder.Services.AddScoped<OrderService>();
-builder.Services.AddScoped<UserService>();
-builder.Services.AddScoped<ProductService>();
-builder.Services.AddScoped<DownloadService>();
-builder.Services.AddScoped<PasswordResetService>();
-builder.Services.AddScoped<AdminService>();
+builder.Services.AddBookyDatabase(builder.Configuration);
+builder.Services.AddBookyServices();
+builder.Services.AddBookyJwtAuthentication(builder.Configuration);
 builder.Services.AddHttpClient();
 builder.Services.AddControllers();
-builder.Services.AddSingleton<ValidateFrontend>();
-builder.Services.AddSingleton<ValidateWarehouse>();
-builder.Services.AddSingleton<CredentialService>();
-
 
 var app = builder.Build();
 
-app.UseMiddleware<ApiAccessMiddleware>();
-
-app.MapControllers();
+app.UseBookyPipeline();
 app.Run();
 
 public partial class Program { } // Test access

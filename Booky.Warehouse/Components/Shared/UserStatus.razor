@@ -1,0 +1,27 @@
+@inject TokenStore Tokens
+@inject NavigationManager Nav
+@implements IDisposable
+
+@if (Tokens.IsLoggedIn)
+{
+    <span class="me-3">@Tokens.Email</span>
+    <button class="btn btn-outline-secondary btn-sm" @onclick="LogOut">Log out</button>
+}
+else
+{
+    <a href="login">Log in</a>
+}
+
+@code {
+    protected override void OnInitialized() => Tokens.Changed += OnChanged;
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    private void LogOut()
+    {
+        Tokens.Clear();
+        Nav.NavigateTo("login");
+    }
+
+    public void Dispose() => Tokens.Changed -= OnChanged;
+}
