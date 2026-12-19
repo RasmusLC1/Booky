@@ -14,7 +14,8 @@ builder.Services.AddScoped<PasswordResetService>();
 builder.Services.AddScoped<AdminService>();
 builder.Services.AddHttpClient();
 builder.Services.AddControllers();
-builder.Services.AddSingleton<Validation>();
+builder.Services.AddSingleton<ValidateFrontend>();
+builder.Services.AddSingleton<ValidateWarehouse>();
 
 
 var app = builder.Build();
