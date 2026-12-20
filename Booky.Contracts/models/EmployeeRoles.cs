@@ -8,6 +8,9 @@ public static class EmployeeRoles
     public const string IT = "IT";
     public const string Finance = "Finance";
     public const string HR = "HR";
+    public const string AdminOrIT = Admin + "," + IT;
+    public const string AdminOrHR = Admin + "," + HR;
+    public const string AdminOrHROrIT = Admin + "," + HR + "," + IT;
 
     public static readonly IReadOnlyList<string> All =
         [Admin, Sales, CustomerSupport, IT, Finance, HR];

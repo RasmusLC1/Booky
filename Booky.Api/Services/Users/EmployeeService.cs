@@ -1,9 +1,12 @@
 using System.Linq.Expressions;
+using System.Security.Cryptography;
 using Booky.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 public class EmployeeService(AppDbContext db, CredentialService credentials)
 {
+    public sealed record EmployeeLoginResponse(
+    bool Success, string? Token = null, string? Error = null, bool MustChangePassword = false);
     private static readonly Expression<Func<Employee, EmployeeDto>> ToDto = e => new EmployeeDto
     {
         Id = e.Id,
@@ -63,5 +66,54 @@ public class EmployeeService(AppDbContext db, CredentialService credentials)
         }
 
         return employee.Id;
+    }
+
+    public async Task<string?> ResetPasswordAsync(string id, CancellationToken ct = default)
+    {
+        var employee = await db.Employees.FirstOrDefaultAsync(e => e.Id == id, ct);
+        if (employee is null)
+            return null;
+
+        var temporary = Convert.ToHexString(RandomNumberGenerator.GetBytes(12));
+        employee.Password = credentials.Hash(temporary);
+        employee.MustChangePassword = true;
+        await db.SaveChangesAsync(ct);
+
+        return temporary;   // returned once for the admin to hand over; never log it
+    }
+
+    public enum ChangePasswordStatus { Ok, NotFound, WrongPassword }
+
+    public async Task<ChangePasswordStatus> ChangePasswordAsync(
+        string email, string currentPassword, string newPassword, CancellationToken ct = default)
+    {
+        email = CredentialService.NormalizeEmail(email);
+
+        var employee = await db.Employees.FirstOrDefaultAsync(e => e.Email == email, ct);
+        if (employee is null){
+            return ChangePasswordStatus.NotFound;
+        }
+
+        if (!credentials.Verify(employee.Password, currentPassword).Success){
+            return ChangePasswordStatus.WrongPassword;
+        }
+
+        employee.Password = credentials.Hash(newPassword);
+        employee.MustChangePassword = false;
+        await db.SaveChangesAsync(ct);
+        return ChangePasswordStatus.Ok;
+    }
+
+    public async Task<EmployeeDto?> GetByEmailAsync(string email, CancellationToken ct = default)
+    {
+        var normalizedEmail = CredentialService.NormalizeEmail(email);
+        if (string.IsNullOrEmpty(normalizedEmail))
+            return null;
+
+        return await db.Employees
+            .AsNoTracking()
+            .Where(e => e.Email == normalizedEmail)
+            .Select(ToDto)
+            .FirstOrDefaultAsync(ct);
     }
 }

@@ -40,7 +40,7 @@
             var result = await Auth.LoginAsync(_email, _password);
             if (result.Success)
             {
-                Nav.NavigateTo("/");
+                Nav.NavigateTo(result.MustChangePassword ? "change-password" : "/");
                 return;
             }
             _error = result.Error ?? "Login failed.";

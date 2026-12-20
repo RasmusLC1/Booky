@@ -76,6 +76,7 @@ public class Employee : ITimestamped
     public string Password { get; set; } = "";   // hash, never plaintext
     public string Name {get; set;} = "";
     public string Role {get; set; } = "";
+    public bool MustChangePassword {get; set; } = true;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 }
@@ -86,6 +87,8 @@ public class EmployeeDto
     public string Email { get; set; } = "";
     public string Name { get; set; } = "";
     public string Role {get; set;} = "";
+    public bool MustChangePassword {get; set; } = true;
+
     public DateTime CreatedAt { get; set; }
 }
 

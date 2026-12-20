@@ -26,6 +26,12 @@ public sealed class ApiAccessMiddleware(RequestDelegate next)
                 await RejectAsync(ctx, StatusCodes.Status401Unauthorized, "Not logged in");
                 return;
             }
+            if (ctx.User.HasClaim("pwd_change", "true") &&
+                !path.StartsWithSegments("/api/warehouse/employees/change-password"))
+            {
+                await RejectAsync(ctx, StatusCodes.Status403Forbidden, "Password change required");
+                return;
+            }
         }
         else if (!frontendValidation.ValidateAPI(ctx))
         {

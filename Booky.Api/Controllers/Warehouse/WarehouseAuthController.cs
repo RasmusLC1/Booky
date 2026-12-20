@@ -32,8 +32,7 @@ public sealed class WarehouseAuthController(
                 Error: result.Error));
         }
 
-
-        var token = CreateJWTToken.CreateJwt(request.Email.Trim().ToLowerInvariant(), employee.Role, config);
-        return Ok(new EmployeeLoginResponse(Success: true, Token: token));
+        var token = CreateJWTToken.CreateJwt(employee.Email.Trim().ToLowerInvariant(), employee.Role, config, employee.MustChangePassword);
+        return Ok(new EmployeeLoginResponse(Success: true, Token: token, MustChangePassword: employee.MustChangePassword));
     }
 }

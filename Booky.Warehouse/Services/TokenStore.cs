@@ -11,6 +11,7 @@ public sealed class TokenStore
         get => _accessToken;
         set { _accessToken = value; Changed?.Invoke(); }
     }
+    public bool MustChangePassword { get; set; }
 
     public string? Email { get; set; }
     public bool IsLoggedIn => !string.IsNullOrWhiteSpace(_accessToken);
@@ -20,5 +21,6 @@ public sealed class TokenStore
     {
         Email = null;
         AccessToken = null;
+        MustChangePassword = false;
     }
 }

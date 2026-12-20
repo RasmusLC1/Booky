@@ -66,6 +66,7 @@ public sealed class WarehouseAuthService(HttpClient httpClient, TokenStore token
         if (response.IsSuccessStatusCode && payload.Success && !string.IsNullOrWhiteSpace(payload.Token))
         {
             tokens.Email = email.Trim();
+            tokens.MustChangePassword = payload.MustChangePassword;
             tokens.AccessToken = payload.Token;
         }
 

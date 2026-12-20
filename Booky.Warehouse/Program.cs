@@ -2,6 +2,7 @@ using System.Net.Http.Headers;
 using Booky.Warehouse.Components;
 using Warehouse;
 using Booky.Warehouse.Services;
+using Booky.Warehouse.Components.Shared;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -26,6 +27,8 @@ builder.Services.AddHttpClient<ProductUpdateService>(ConfigureApi);
 builder.Services.AddHttpClient<ProductCreateService>(ConfigureApi);
 builder.Services.AddHttpClient<WarehouseAuthService>(ConfigureApi);
 builder.Services.AddHttpClient<EmployeeCreateService>(ConfigureApi);
+builder.Services.AddHttpClient<GetEmployeeByEmailService>(ConfigureApi);
+builder.Services.AddHttpClient<EmployeePasswordResetService>(ConfigureApi);
 
 builder.Services.AddHttpClient<ApiResponseReader>(client =>
 {

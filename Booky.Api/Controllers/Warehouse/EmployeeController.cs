@@ -1,15 +1,18 @@
 using System.Net;
+using System.Security.Claims;
 using Booky.Contracts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using static EmployeeService;
 
 
 [ApiController]
 [Route("api/warehouse/employees")]
-[Authorize(Roles = "Admin")]
+[Authorize]
 public class EmployeesController(EmployeeService employees, PasswordResetService passwordReset) : ControllerBase
 {
     [HttpPost]
+    [Authorize(Roles = EmployeeRoles.AdminOrHR)]
     public async Task<IActionResult> Create(CreateEmployeeRequest req, CancellationToken ct)
     {
         var errors = new Dictionary<string, string>();
@@ -36,32 +39,59 @@ public class EmployeesController(EmployeeService employees, PasswordResetService
             : Created($"/api/warehouse/employees/{id}", new { id });
     }
 
-    // [HttpPost("reset-password")]
-    // public async Task<IActionResult> ResetPassword(ResetPasswordRequest req, CancellationToken ct)
-    // {
-    //     if (string.IsNullOrWhiteSpace(req.Token) || string.IsNullOrEmpty(req.NewPassword)
-    //         || req.NewPassword.Length < 8)
-    //     {
-    //         return BadRequest(new { error = new { token = "Token and password (min 8 chars) are required" } });
-    //     }
+    [HttpPost("{id}/must-reset-password")]
+    [Authorize(Roles = EmployeeRoles.AdminOrIT)]
+    public async Task<IActionResult> SetMustResetPassword(string id, CancellationToken ct)
+    {
+        var temporary = await employees.ResetPasswordAsync(id, ct);
+        return temporary is null
+            ? NotFound()
+            : Ok(new ResetPasswordResponse(temporary));
+    }
 
-    //     var result = await passwordReset.ResetPasswordAsync(req.Token, req.NewPassword, ct);
-    //     return result.Success
-    //         ? Ok(new { success = true, message = "Your password has been reset successfully!" })
-    //         : BadRequest(new { error = result.Errors });
-    // }
+    [HttpGet("get-by-email")]
+    [Authorize(Roles = EmployeeRoles.AdminOrHROrIT)]
+    public async Task<IActionResult> FindByEmail([FromQuery] string? email,
+                                                CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+            return BadRequest(new { error = "Email is required" });
 
-    // [HttpGet("find-by-email")]
-    // public async Task<IActionResult> FindByEmail([FromQuery] string? email, CancellationToken ct = default)
-    // {
-    //     if (string.IsNullOrWhiteSpace(email))
-    //         return BadRequest(new { error = "Email is required" });
+        var employee = await employees.GetByEmailAsync(email, ct);
+        return employee is null ? NotFound() : Ok(employee);
+    }
+    
 
-    //     var employee = await employees.GetByEmailAsync(email, ct);
-    //     return employee is null ? NotFound() : Ok(employee);
-    // }
+    [HttpPost("change-password")]
+    [Authorize] // any logged-in employee, and only for their own account
+    public async Task<IActionResult> ChangePassword(ChangePasswordRequest req, CancellationToken ct)
+    {
+        var email = User.FindFirstValue(ClaimTypes.Email);
+        if (email is null){
+            return Unauthorized();
+        }
+
+        if (string.IsNullOrEmpty(req.NewPassword) || req.NewPassword.Length < 8){
+            return BadRequest(new { error = new { newPassword = "Password must be at least 8 characters" } });
+        }
+
+        if (req.NewPassword == req.CurrentPassword){
+            return BadRequest(new { error = new { newPassword = "Choose a different password" } });
+        }
+
+        var status = await employees.ChangePasswordAsync(email, req.CurrentPassword, req.NewPassword, ct);
+
+        return status switch
+        {
+            ChangePasswordStatus.NotFound => NotFound(),
+            ChangePasswordStatus.WrongPassword =>
+                BadRequest(new { error = new { currentPassword = "Current password is incorrect" } }),
+            _ => NoContent()
+        };
+    }
 
     // [HttpDelete("delete-employee")]
+    // [Authorize(Roles = EmployeeRoles.AdminOrHR)]
     // public async Task<IActionResult> DeleteEmployee(string id, CancellationToken ct = default)
     // {
     //     var deleted = await employees.DeleteEmployee(id, ct);
