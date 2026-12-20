@@ -2,17 +2,6 @@ using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Booky.Contracts;
 
-public sealed record CreateProductRequest(
-    string Name,
-    string Author,
-    string Description,
-    string Category,
-    int PriceInCents,
-    string FilePath,
-    string ImagePath
-    );
-
-
 public class ProductService(AppDbContext db, IHttpClientFactory httpClientFactory)
 {
     private static readonly Expression<Func<Product, ProductDto>> ToDto = p => new ProductDto

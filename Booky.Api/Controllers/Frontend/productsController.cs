@@ -19,18 +19,7 @@ public class FrontendProductsController(ProductService products) : ProductContro
         return file is null ? NotFound() : File(file.Bytes, file.ContentType, file.FileName);
     }
 
-    [HttpPost]
-    public async Task<IActionResult> Create(CreateProductRequest req, CancellationToken ct = default)
-    {
-        if (string.IsNullOrWhiteSpace(req.Name) || string.IsNullOrWhiteSpace(req.Author)
-            || string.IsNullOrWhiteSpace(req.Description) || string.IsNullOrWhiteSpace(req.Category))
-        {
-            return BadRequest(new { error = "All product fields are required." });
-        }
 
-        var id = await Products.CreateAsync(req, ct);
-        return CreatedAtAction(nameof(byid), new { id }, new { id });
-    }
 
     public record SetAvailabilityRequest(bool IsAvailableForPurchase);
 

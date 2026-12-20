@@ -23,6 +23,7 @@ builder.Services.AddScoped<TokenStore>();
 builder.Services.AddTransient<BearerTokenHandler>();
 builder.Services.AddHttpClient<ProductSearchService>(ConfigureApi);
 builder.Services.AddHttpClient<ProductUpdateService>(ConfigureApi);
+builder.Services.AddHttpClient<ProductCreateService>(ConfigureApi);
 builder.Services.AddHttpClient<WarehouseAuthService>(ConfigureApi);
 
 builder.Services.AddHttpClient<ApiResponseReader>(client =>

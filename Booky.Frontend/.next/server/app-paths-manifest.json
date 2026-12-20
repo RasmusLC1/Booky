@@ -1,9 +1,5 @@
 {
   "/api/edgestore/[...edgestore]/route": "app/api/edgestore/[...edgestore]/route.js",
-  "/api/getProductReview/[productid]/route": "app/api/getProductReview/[productid]/route.js",
-  "/api/orders/create/route": "app/api/orders/create/route.js",
-  "/(customerFacing)/products/[id]/purchase/page": "app/(customerFacing)/products/[id]/purchase/page.js",
-  "/(customerFacing)/products/page": "app/(customerFacing)/products/page.js",
   "/(customerFacing)/page": "app/(customerFacing)/page.js",
-  "/(customerFacing)/orders/page": "app/(customerFacing)/orders/page.js"
+  "/admin/page": "app/admin/page.js"
 }
