@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Booky.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 public class EmployeeService(AppDbContext db, CredentialService credentials)
@@ -32,5 +33,35 @@ public class EmployeeService(AppDbContext db, CredentialService credentials)
             .Where(e => e.Email == email)
             .Select(ToDto)
             .FirstOrDefaultAsync(ct);
+    }
+
+    public async Task<string?> CreateAsync(CreateEmployeeRequest req, CancellationToken ct = default)
+    {
+        var email = CredentialService.NormalizeEmail(req.Email);
+
+        if (await db.Employees.AnyAsync(e => e.Email == email, ct))
+            return null;   // email already in use
+
+        var employee = new Employee
+        {
+            Id = Guid.NewGuid().ToString(),
+            Name = req.Name.Trim(),
+            Email = email,
+            Password = credentials.Hash(req.Password),   // the hash, never the plain text
+            Role = req.Role.Trim()
+        };
+
+        db.Employees.Add(employee);
+
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)   // two requests racing; the unique email index catches it
+        {
+            return null;
+        }
+
+        return employee.Id;
     }
 }

@@ -25,6 +25,7 @@ builder.Services.AddHttpClient<ProductSearchService>(ConfigureApi);
 builder.Services.AddHttpClient<ProductUpdateService>(ConfigureApi);
 builder.Services.AddHttpClient<ProductCreateService>(ConfigureApi);
 builder.Services.AddHttpClient<WarehouseAuthService>(ConfigureApi);
+builder.Services.AddHttpClient<EmployeeCreateService>(ConfigureApi);
 
 builder.Services.AddHttpClient<ApiResponseReader>(client =>
 {

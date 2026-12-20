@@ -1,0 +1,89 @@
+@using System.Net
+@inject EmployeeCreateService Employees
+
+<h3>Create Employee</h3>
+
+<EditForm Model="_form" OnValidSubmit="SubmitAsync" style="max-width: 480px;">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label class="form-label">Name</label>
+        <InputText class="form-control" @bind-Value="_form.Name" />
+        <ValidationMessage For="() => _form.Name" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Email</label>
+        <InputText class="form-control" @bind-Value="_form.Email" />
+        <ValidationMessage For="() => _form.Email" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Password</label>
+        <InputText class="form-control"  type="password" @bind-Value="_form.Password" />
+        <ValidationMessage For="() => _form.Password" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Role</label>
+        <InputSelect class="form-select" @bind-Value="_form.Role">
+            @foreach (var role in EmployeeRoles.All)
+            {
+                <option value="@role">@role</option>
+            }
+        </InputSelect>
+        <ValidationMessage For="() => _form.Role" />
+    </div>
+
+    @if (_message is not null)
+    {
+        <div class="mb-3">@_message</div>
+    }
+
+    <button type="submit" class="btn btn-success" disabled="@_busy">
+        @(_busy ? "Saving..." : "Save")
+    </button>
+</EditForm>
+
+@code {
+    private NewEmployeeForm _form = new();
+    private string? _message;
+    private bool _busy;
+
+    private async Task SubmitAsync()
+    {
+        _busy = true;
+        _message = null;
+        try
+        {
+            var id = await Employees.CreateEmployeeAsync(_form.ToRequest());
+            _message = $"Created new employee: '{_form.Name}' (ID: {id})";
+            _form = new();
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Conflict)
+        {
+            _message = "An employee with that email already exists.";
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.BadRequest)
+        {
+            _message = "The server rejected the input. Check every field.";
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Forbidden)
+        {
+            _message = "Only admins can create employees.";
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            _message = "Your session has expired. Please log in again.";
+        }
+        catch (HttpRequestException ex)
+        {
+            _message = $"Create failed: {ex.Message}";
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}
