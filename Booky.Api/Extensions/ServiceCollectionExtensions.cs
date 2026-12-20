@@ -27,7 +27,6 @@ public static class ServiceCollectionExtensions
         services.AddScoped<AdminService>();
 
         services.AddSingleton<ValidateFrontend>();
-        services.AddSingleton<ValidateWarehouse>();
         services.AddSingleton<CredentialService>();
         services.AddScoped<EmployeeService>();
 

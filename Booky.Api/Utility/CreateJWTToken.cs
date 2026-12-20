@@ -4,7 +4,7 @@ using System.Text;
 using Microsoft.IdentityModel.Tokens;
 public static class CreateJWTToken
 {
-    public static string CreateJwt(string email, IConfiguration config)
+    public static string CreateJwt(string email, string role, IConfiguration config)
     {
         var jwt = config.GetSection("Jwt");
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt["Key"]!));
@@ -14,7 +14,7 @@ public static class CreateJWTToken
         {
             new Claim(JwtRegisteredClaimNames.Sub, email),
             new Claim(ClaimTypes.Email, email),
-            new Claim(ClaimTypes.Role, "Warehouse")
+            new Claim(ClaimTypes.Role, role)
         };
 
         var token = new JwtSecurityToken(

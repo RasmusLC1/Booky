@@ -55,19 +55,19 @@ public class ProductService(AppDbContext db, IHttpClientFactory httpClientFactor
             .ToListAsync(ct);
     }
 
-    public Task<ProductDto?> GetByNameAsync(string name, CancellationToken ct = default)
+    public async Task<ProductDto?> GetByNameAsync(string name, CancellationToken ct = default)
     {
         var trimmedName = name.Trim();
-        return db.Products
+        return await db.Products
                 .AsNoTracking()
                 .Where(p => EF.Functions.Like(p.Name,  trimmedName))
                 .Select(ToDto)
                 .FirstOrDefaultAsync(ct);
     }
 
-    public Task<ProductDto?> GetByIdAsync(string id, CancellationToken ct = default)
+    public async Task<ProductDto?> GetByIdAsync(string id, CancellationToken ct = default)
     {
-        return db.Products
+        return await db.Products
             .AsNoTracking()
             .Where(p => p.Id == id)
             .Select(ToDto)

@@ -21,7 +21,19 @@ public sealed class WarehouseAuthController(
                 Error: result.Error));
         }
 
-        var token = CreateJWTToken.CreateJwt(request.Email.Trim().ToLowerInvariant(), config);
+
+        var employee = await employees.GetEmployeeByEmail(request.Email, ct);
+
+        if (employee is null)
+        {
+            return Unauthorized(new EmployeeLoginResponse(
+                Success: false,
+                Field: result.Field,
+                Error: result.Error));
+        }
+
+
+        var token = CreateJWTToken.CreateJwt(request.Email.Trim().ToLowerInvariant(), employee.Role, config);
         return Ok(new EmployeeLoginResponse(Success: true, Token: token));
     }
 }

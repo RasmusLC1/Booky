@@ -5,9 +5,9 @@ using Booky.Contracts;
 
 namespace Booky.Warehouse.Services;
 
-public sealed class ProductSearchService(HttpClient httpClient)
+public sealed class ProductSearchService(HttpClient httpClient, TokenStore tokens)
 {
-    private readonly ApiResponseReader _reader = new(httpClient);
+    private readonly ApiResponseReader _reader = new(httpClient, tokens);
 
     public async Task<ProductDto?> FindByNameAsync(string name, CancellationToken ct = default)
     {

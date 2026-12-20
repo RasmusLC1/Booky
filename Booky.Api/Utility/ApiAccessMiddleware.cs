@@ -2,33 +2,28 @@ namespace Backend.Api.Utility;
 
 public sealed class ApiAccessMiddleware(RequestDelegate next)
 {
-    public async Task InvokeAsync(
-        HttpContext ctx,
-        ValidateFrontend frontendValidation,
-        ValidateWarehouse warehouseValidation)
+    public async Task InvokeAsync(HttpContext ctx, ValidateFrontend frontendValidation)
     {
-        Console.WriteLine("LoginAsync called");
-        System.Console.WriteLine(ctx.Request.Path);
-        if (!ctx.Request.Path.StartsWithSegments("/api"))
+        var path = ctx.Request.Path;
+
+        if (!path.StartsWithSegments("/api"))
         {
             await next(ctx);
             return;
         }
-        if (ctx.Request.Path.StartsWithSegments("/api/warehouse"))
-        {
-            // Login and any future auth endpoints must be reachable without a prior token/key
-            if (ctx.Request.Path.StartsWithSegments("/api/warehouse/auth"))
-            {
-                await next(ctx);
-                return;
-            }
 
-            // Accept a valid JWT Bearer token (if UseAuthentication ran before this middleware),
-            // or fall back to the warehouse API key check during transition.
-            var hasBearerAuth = ctx.User.Identity?.IsAuthenticated == true;
-            if (!hasBearerAuth && !warehouseValidation.ValidateAPI(ctx))
+        // Login must be reachable without a token
+        if (path.StartsWithSegments("/api/warehouse/auth"))
+        {
+            await next(ctx);
+            return;
+        }
+
+        if (path.StartsWithSegments("/api/warehouse"))
+        {
+            if (ctx.User.Identity?.IsAuthenticated != true)
             {
-                await RejectAsync(ctx, StatusCodes.Status401Unauthorized, "Invalid warehouse credentials");
+                await RejectAsync(ctx, StatusCodes.Status401Unauthorized, "Not logged in");
                 return;
             }
         }
