@@ -51,7 +51,7 @@ export default function UsersPage() {
 async function UsersTable() {
   const users = await getUsers();
 
-  if (users.length === 0) return <p>No customers found</p>;
+  if (users.length === 0) return <p>No users found</p>;
 
   return (
     <Table>

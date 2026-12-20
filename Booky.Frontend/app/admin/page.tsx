@@ -12,7 +12,7 @@ interface AdminDashboardDto {
     totalCents: number;
     numberOfSales: number;
   };
-  customers: {
+  users: {
     userCount: number;
     totalOrderCents: number;
   };
@@ -38,13 +38,13 @@ async function getDashboardData(): Promise<AdminDashboardDto> {
 }
 
 export default async function AdminDashboard() {
-  const { sales, customers, products } = await getDashboardData();
+  const { sales, users: users, products } = await getDashboardData();
 
   const totalSalesAmount = sales.totalCents / 100;
   const averageValuePerUser =
-    customers.userCount === 0
+    users.userCount === 0
       ? 0
-      : customers.totalOrderCents / customers.userCount / 100;
+      : users.totalOrderCents / users.userCount / 100;
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -57,7 +57,7 @@ export default async function AdminDashboard() {
       <DashboardCard
         title="User"
         subtitle={`${formatCurrency(averageValuePerUser)} Average Value`}
-        body={formatNumber(customers.userCount)}
+        body={formatNumber(users.userCount)}
       />
 
       <DashboardCard
