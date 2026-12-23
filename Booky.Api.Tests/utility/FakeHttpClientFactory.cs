@@ -25,6 +25,7 @@ public sealed class FakeHttpClientFactory(Func<HttpRequestMessage, HttpResponseM
 
     private sealed class StubHandler(Func<HttpRequestMessage, HttpResponseMessage> fn) : HttpMessageHandler
     {
+        
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
             CancellationToken cancellationToken) =>

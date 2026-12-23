@@ -44,3 +44,8 @@ next-env.d.ts
 
 **/bin/
 **/obj/
+**.pack
+
+**.db
+**.db-shm
+**.db-wal

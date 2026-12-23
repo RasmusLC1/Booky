@@ -63,14 +63,14 @@ public class AdminServiceTests
 
         Assert.Equal(0L, stats.Sales.TotalCents);
         Assert.Equal(0, stats.Sales.NumberOfSales);
-        Assert.Equal(0, stats.Customers.UserCount);
-        Assert.Equal(0L, stats.Customers.TotalOrderCents);
+        Assert.Equal(0, stats.Users.UserCount);
+        Assert.Equal(0L, stats.Users.TotalOrderCents);
         Assert.Equal(0, stats.Products.ActiveCount);
         Assert.Equal(0, stats.Products.InactiveCount);
     }
 
     [Fact]
-    public async Task GetDashboardStats_WithData_AggregatesSalesCustomersAndProducts()
+    public async Task GetDashboardStats_WithData_AggregatesSalesUsersAndProducts()
     {
         using var db = new TestDb();
         db.Context.Users.AddRange(
@@ -90,8 +90,8 @@ public class AdminServiceTests
 
         Assert.Equal(4000L, stats.Sales.TotalCents);
         Assert.Equal(2, stats.Sales.NumberOfSales);
-        Assert.Equal(2, stats.Customers.UserCount);
-        Assert.Equal(4000L, stats.Customers.TotalOrderCents);
+        Assert.Equal(2, stats.Users.UserCount);
+        Assert.Equal(4000L, stats.Users.TotalOrderCents);
         Assert.Equal(2, stats.Products.ActiveCount);
         Assert.Equal(1, stats.Products.InactiveCount);
     }

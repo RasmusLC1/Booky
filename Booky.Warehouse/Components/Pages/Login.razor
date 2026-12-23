@@ -1,0 +1,57 @@
+@page "/login"
+@using System.Text.Json
+@inject WarehouseAuthService Auth
+@inject NavigationManager Nav
+
+<PageTitle>Employee login</PageTitle>
+
+<h3>Employee login</h3>
+
+<form @onsubmit="LoginAsync" style="max-width: 360px;">
+    <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input class="form-control" type="email" @bind="_email" @bind:event="oninput" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input class="form-control" type="password" @bind="_password" @bind:event="oninput" />
+    </div>
+
+    @if (_error is not null)
+    {
+        <div class="text-danger mb-3">@_error</div>
+    }
+
+    <button type="submit" class="btn btn-primary w-100" disabled="@_busy">Log in</button>
+</form>
+
+@code {
+    private string _email = "";
+    private string _password = "";
+    private string? _error;
+    private bool _busy;
+
+    private async Task LoginAsync()
+    {
+        _error = null;
+        _busy = true;
+        try
+        {
+            var result = await Auth.LoginAsync(_email, _password);
+            if (result.Success)
+            {
+                Nav.NavigateTo(result.MustChangePassword ? "change-password" : "/");
+                return;
+            }
+            _error = result.Error ?? "Login failed.";
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException or TaskCanceledException)
+        {
+            _error = $"Could not complete the request: {ex.Message}";
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

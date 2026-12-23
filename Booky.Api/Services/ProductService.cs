@@ -1,24 +1,6 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
-public sealed record CreateProductRequest(
-    string Name,
-    string Author,
-    string Description,
-    string Category,
-    int PriceInCents,
-    string FilePath,
-    string ImagePath
-    );
-
-public sealed record UpdateProductRequest(
-    string Name,
-    string Author,
-    string Description,
-    string Category,
-    int PriceInCents,
-    string? FilePath,
-    string? ImagePath
-);
+using Booky.Contracts;
 
 public class ProductService(AppDbContext db, IHttpClientFactory httpClientFactory)
 {
@@ -62,9 +44,19 @@ public class ProductService(AppDbContext db, IHttpClientFactory httpClientFactor
             .ToListAsync(ct);
     }
 
-    public Task<ProductDto?> GetByIdAsync(string id, CancellationToken ct = default)
+    public async Task<ProductDto?> GetByNameAsync(string name, CancellationToken ct = default)
     {
-        return db.Products
+        var trimmedName = name.Trim();
+        return await db.Products
+                .AsNoTracking()
+                .Where(p => EF.Functions.Like(p.Name,  trimmedName))
+                .Select(ToDto)
+                .FirstOrDefaultAsync(ct);
+    }
+
+    public async Task<ProductDto?> GetByIdAsync(string id, CancellationToken ct = default)
+    {
+        return await db.Products
             .AsNoTracking()
             .Where(p => p.Id == id)
             .Select(ToDto)

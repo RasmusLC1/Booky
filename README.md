@@ -1,42 +1,54 @@
 # Booky
 
-An online bookstore I built to learn how a real shop fits together: accounts, payments, emails, protected downloads and an admin area. It started as a Next.js app with a Node/Prisma backend, and I migrated the backend to a custom **ASP.NET Core Web API**.
+An online bookstore I built to learn how a real shop fits together: accounts, payments, emails, downloads, an admin area and an internal tool for staff. It started as a Next.js app with a Node/Prisma backend. I have since moved the backend to a custom **ASP.NET Core Web API** and added a **Blazor** warehouse app for employees.
 
 **Live demo:** [booky-mu.vercel.app](https://booky-mu.vercel.app) *(currently down: the frontend is on Vercel, but the API still needs a public host)*
 
-This is a portfolio project, not a real shop. Payments run in Stripe test mode, so use the test card `4242 4242 4242 4242` with any future expiry and any CVC.
+This is a portfolio project, not a real shop. Payments run in Stripe test mode, and the "DEMO Add Order" button adds a book to your account without paying.
 
 ## How it's put together
 
 ```
-Browser → Next.js (pages, session check, rate limiting) → ASP.NET Core API → SQLite
+Customer → Next.js shop      ── service key ──┐
+                                              ├→ ASP.NET Core API → SQLite
+Employee → Blazor warehouse  ── JWT ──────────┘
 ```
 
-- **Next.js** renders the pages, handles login sessions with NextAuth and rate-limits requests. Its API routes act as thin proxies.
-- **ASP.NET Core Web API** owns the data and business rules: orders, users, products, reviews, password-reset tokens, downloads and the admin area, using EF Core.
-- The two talk over a shared service key. Next.js checks who is logged in and forwards the user's email, and the API only accepts requests that carry the key. The API is not meant to be reachable from the public internet.
+- **Booky.Api** owns the data and business rules: orders, users, employees, products, reviews, password resets and downloads.
+- **Booky.Frontend** is the customer shop and the `/admin` area. It handles login sessions with NextAuth, then calls the API from the server with a shared service key and the user's email. The API is not meant to be reachable from the public internet.
+- **Booky.Warehouse** is the staff app. Employees log in through the API and get a JWT containing their role, which decides what they can do.
+- **Booky.Contracts** holds the request and response types shared by the API and the warehouse app.
 
 ## Tech stack
 
 | Area | What I used |
 |---|---|
-| Backend | C#, ASP.NET Core Web API, Entity Framework Core, SQLite |
-| Frontend | TypeScript, React, Next.js |
-| Auth | NextAuth (credentials, Google, GitHub), bcrypt password hashing |
-| Payments & email | Stripe (test mode), Resend |
+| Backend | C#, .NET 11, ASP.NET Core Web API, Entity Framework Core, SQLite |
+| Shop frontend | TypeScript, React 18, Next.js 15, Tailwind CSS |
+| Warehouse app | Blazor (interactive server) |
+| Auth | NextAuth (credentials, Google, GitHub), JWT for employees, bcrypt password hashing |
+| Payments and email | Stripe (test mode), Resend |
 | File storage | EdgeStore |
-| Validation & protection | Zod, Upstash rate limiting |
-| Hosting | Vercel (frontend) |
+| Validation and protection | Zod, Upstash rate limiting |
+| Tests | xUnit |
 
 ## What it does
 
+**Shop**
+
 - **Accounts:** register, log in with email, Google or GitHub, and view your orders.
-- **Payments:** checkout through Stripe, with orders recorded in the .NET API.
-- **Protected downloads:** a book can only be downloaded by someone who bought it. The API issues a download token that expires after 24 hours and streams the file, so the storage URL is never shown to the browser.
-- **Password reset:** emailed reset links with expiring tokens.
-- **Reviews:** star ratings per product.
-- **Order history emails:** a customer can have their orders and fresh download links sent to their inbox.
-- **Admin area:** manage products, users and orders.
+- **Payments:** Stripe checkout for logged-in customers, with a webhook that records each payment once.
+- **Downloads:** only someone who bought a book can download it. The API issues links that expire after 24 hours and streams the file, so the storage URL is not shown to the browser.
+- **Password reset:** emailed links that expire after 10 minutes.
+- **Order history emails:** customers can have their orders and fresh download links sent to their inbox.
+- **Ratings:** star ratings are shown per product. Submitting reviews has not been moved to the new backend yet.
+- **Admin area:** a sales dashboard, plus products, users and orders.
+
+**Warehouse**
+
+- **Products:** search by name, edit and create.
+- **Employees:** Admin and HR can create accounts. Only an Admin can create another Admin.
+- **Password resets:** Admin and IT can issue a temporary password, which the employee must change at the next login.
 
 ## Running it locally
 
@@ -44,221 +56,189 @@ Browser → Next.js (pages, session check, rate limiting) → ASP.NET Core API �
 
 | Tool | Check with | Notes |
 |---|---|---|
-| Node.js and npm | `node -v` | <!-- TODO: minimum version --> |
-| .NET SDK | `dotnet --version` | <!-- TODO: version your .csproj targets, e.g. 9.0 --> |
-| EF Core CLI | `dotnet ef --version` | Install once with `dotnet tool install --global dotnet-ef` |
-| Stripe CLI | `stripe --version` | Only needed to test payments locally |
+| .NET SDK 11 | `dotnet --version` | |
+| Node.js 20 or newer | `node -v` | |
+| EF Core CLI | `dotnet ef --version` | Install with `dotnet tool install --global dotnet-ef` |
+| Stripe CLI | `stripe --version` | `npm run dev` uses it to forward webhooks. Run `stripe login` once. |
 
-You also need free accounts for Stripe (test mode), Resend, Upstash and EdgeStore. Google and GitHub OAuth are optional, because email login works without them.
+The shop also needs free accounts for Stripe (test mode), Resend and EdgeStore. Google and GitHub login are optional.
 
-### 1. Set up the backend
-
-From the repository root:
+### 1. Start the API
 
 ```sh
 cd Booky.Api
-```
-
-**Set the service key.** The API refuses every `/api` request that doesn't carry this key, so it has to match the one the frontend uses. It's stored in user-secrets, so it never ends up in Git:
-
-```sh
-dotnet user-secrets init
 dotnet user-secrets set "InternalApiKey" "pick-a-long-random-string"
-```
-
-**Create the database.** The connection string is `Data Source=booky.db`, so the file is created in the folder you run the command from:
-
-```sh
+dotnet user-secrets set "Jwt:Key" "another-random-string-of-at-least-32-characters"
 dotnet ef database update
+dotnet run
 ```
 
-This applies the migrations in `Booky.Api/Migrations/` and creates `booky.db` with all tables (products, users, orders, reviews, download verifications, password resets).
+- `InternalApiKey` is the service key the shop must send with every request.
+- `Jwt:Key` signs employee logins. The API won't start without it.
+- `dotnet ef database update` applies the migrations to `booky.db` in the `Booky.Api` folder.
 
-**Start the API on a fixed port:**
+The API runs at http://localhost:5042. To check it:
 
 ```sh
-dotnet run --urls http://localhost:5123
+curl -i http://localhost:5042/api/products/newest
+# 401: no service key
+
+curl -i -H "X-Internal-Key: pick-a-long-random-string" http://localhost:5042/api/products/newest
+# 200
 ```
 
-Check that it's running: a request without the key should be rejected.
+In Windows PowerShell, use `curl.exe` instead of `curl`.
 
-```sh
-curl -i http://localhost:5123/api/products/newest
-# HTTP/1.1 401  (expected: no service key)
+### 2. Start the shop
 
-curl -i -H "X-Internal-Key: pick-a-long-random-string" http://localhost:5123/api/products/newest
-# HTTP/1.1 200  with [] on an empty database
+Create `Booky.Frontend/.env.local`:
+
 ```
-# Backend connection (must match the API)
-API_URL=http://localhost:5123
+# API (the key must match InternalApiKey)
+API_URL=http://localhost:5042
 INTERNAL_API_KEY=pick-a-long-random-string
 
-# Auth
-NEXTAUTH_SECRET=...            # generate with: openssl rand -base64 32
-NEXTAUTH_URL=http://localhost:3000
-GOOGLE_ID=...                  # optional
-GOOGLE_SECRET=...              # optional
-GITHUB_ID=...                  # optional
-GITHUB_SECRET=...              # optional
+# Public address of the shop, used in emails and the Stripe redirect
+NEXT_PUBLIC_SERVER_URL=http://localhost:3000
 
-# Payments and email
+# Login sessions
+NEXTAUTH_URL=http://localhost:3000
+NEXTAUTH_SECRET=
+
+# Social login (optional)
+GOOGLE_ID=
+GOOGLE_SECRET=
+GITHUB_ID=
+GITHUB_SECRET=
+
+# Payments
 STRIPE_SECRET_KEY=sk_test_...
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
 STRIPE_WEBHOOK_SECRET=whsec_...
-RESEND_API_KEY=...
-SENDER_EMAIL=...
 
-# Rate limiting (the middleware needs these to start)
-UPSTASH_REDIS_REST_URL=...
-UPSTASH_REDIS_REST_TOKEN=...
+# Email
+RESEND_API_KEY=
+SENDER_EMAIL=
 
 # File uploads
-EDGE_STORE_ACCESS_KEY=...
-EDGE_STORE_SECRET_KEY=...
+EDGE_STORE_ACCESS_KEY=
+EDGE_STORE_SECRET_KEY=
 
-# Admin login
-ADMIN_USERNAME=...
-ADMIN_HASHED_PASSWORD=...
+# Rate limiting (optional, off when empty)
+UPSTASH_REDIS_REST_URL=
+UPSTASH_REDIS_REST_TOKEN=
+
+# Admin area
+ADMIN_USERNAME=
+ADMIN_HASHED_PASSWORD=
 ```
 
-Don't put `# comments` on the same line as a value in your real `.env`. Some parsers treat them as part of the value.
-
-### 3. Start the frontend
-
-Leave this terminal running.
-
-### 2. Configure the frontend
-
-Create a `.env` file in the repository root:
-
-```
-# Backend connection (must match the API)
-API_URL=http://localhost:5123
-INTERNAL_API_KEY=pick-a-long-random-string
-
-# Auth
-NEXTAUTH_SECRET=...            # generate with: openssl rand -base64 32
-NEXTAUTH_URL=http://localhost:3000
-GOOGLE_ID=...                  # optional
-GOOGLE_SECRET=...              # optional
-GITHUB_ID=...                  # optional
-GITHUB_SECRET=...              # optional
-
-# Payments and email
-STRIPE_SECRET_KEY=sk_test_...
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
-STRIPE_WEBHOOK_SECRET=whsec_...
-RESEND_API_KEY=...
-SENDER_EMAIL=...
-
-# Rate limiting (the middleware needs these to start)
-UPSTASH_REDIS_REST_URL=...
-UPSTASH_REDIS_REST_TOKEN=...
-
-# File uploads
-EDGE_STORE_ACCESS_KEY=...
-EDGE_STORE_SECRET_KEY=...
-
-# Admin login
-ADMIN_USERNAME=...
-ADMIN_HASHED_PASSWORD=...
-```
-
-Don't put `# comments` on the same line as a value in your real `.env`. Some parsers treat them as part of the value.
-
-### 3. Start the frontend
+Generate `NEXTAUTH_SECRET`:
 
 ```sh
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+
+Generate `ADMIN_HASHED_PASSWORD`, which is a base64-encoded SHA-512 hash:
+
+```sh
+node -e "console.log(require('crypto').createHash('sha512').update('your-password').digest('base64'))"
+```
+
+Then start the shop:
+
+```sh
+cd Booky.Frontend
 npm install
 npm run dev
 ```
 
-The app runs at http://localhost:3000. To test payments, forward Stripe webhooks in a third terminal and copy the `whsec_...` secret it prints into `STRIPE_WEBHOOK_SECRET`:
+The shop runs at http://localhost:3000. The same command starts `stripe listen`, which prints the `whsec_...` value for `STRIPE_WEBHOOK_SECRET`. Restart after adding it.
+
+To add books, go to http://localhost:3000/admin and log in with the admin username and your plain password. New products are inactive until you activate them.
+
+### 3. Start the warehouse app
+
+With the API running:
 
 ```sh
-stripe listen --forward-to localhost:3000/webhooks/stripe
+cd Booky.Warehouse
+dotnet run
 ```
 
-### 4. Add some data
+It runs at http://localhost:5118 and finds the API through `Api:BaseUrl` in `appsettings.Development.json`.
 
-The database starts empty. Sign in to the admin area at `/admin` and add products there (uploads go through EdgeStore, so those keys must be set). A user account is created when you sign up.
-
-### Admin login
-
-The admin area uses `ADMIN_USERNAME` and a **bcrypt hash** in `ADMIN_HASHED_PASSWORD`, not the plain password. Generate the hash once:
+**First employee.** Only a logged-in Admin or HR employee can create employees, so the first one has to be added to the database by hand. Create a bcrypt hash from the `Booky.Frontend` folder, after `npm install`:
 
 ```sh
 node -e "console.log(require('bcrypt').hashSync('your-password', 12))"
 ```
 
-A bcrypt hash contains `$` characters, and Next.js expands `$NAME` in `.env` files. Escape each one with a backslash, otherwise the login always fails:
+Then run this against `Booky.Api/booky.db`, for example in DB Browser for SQLite. The email must be lowercase:
 
+```sql
+INSERT INTO Employees (Id, Email, Password, Name, Role, MustChangePassword, CreatedAt, UpdatedAt)
+VALUES ('first-admin', 'admin@example.com', '<bcrypt hash>', 'Admin', 'Admin', 0, datetime('now'), datetime('now'));
 ```
-ADMIN_HASHED_PASSWORD=\$2b\$12\$abcdefghijklmnopqrstuv...
-```
 
-<!-- TODO: replace this with proper admin accounts -->
-
-### Running the backend tests
+## Tests
 
 ```sh
-dotnet test
+dotnet test Booky.Api.Tests
 ```
 
-<!-- TODO: only keep this once the test project exists and is committed -->
+They run against in-memory SQLite, so they need no setup. GitHub Actions runs them on every push and also builds both web apps.
 
-### Other commands
+## Other commands
 
-| Command | What it does |
-|---|---|
-| `npm run build` | Production build of the frontend |
-| `npm run start` | Serve the production build |
-| `npm run lint` | Check the code for lint errors |
-| `npm run email` | Preview email templates on port 3001 (served from `src/email`) |
-| `dotnet ef migrations add <Name>` | Create a migration after changing the entities (run in `Booky.Api`) |
-| `dotnet ef database update` | Apply migrations to `booky.db` |
+| Command | Run in | What it does |
+|---|---|---|
+| `npm run build` | `Booky.Frontend` | Production build of the shop |
+| `npm run start` | `Booky.Frontend` | Serve the production build |
+| `npm run lint` | `Booky.Frontend` | Check for lint errors |
+| `npm run email` | `Booky.Frontend` | Preview the email templates on port 3001 |
+| `dotnet ef migrations add <Name>` | `Booky.Api` | Create a migration after changing the entities |
+| `dotnet ef database update` | `Booky.Api` | Apply migrations to `booky.db` |
 
-### Troubleshooting
+## Troubleshooting
 
 | Symptom | Likely cause |
 |---|---|
-| Every request returns 401 | `InternalApiKey` (API) and `INTERNAL_API_KEY` (frontend) differ, or the secret isn't set. Check with `dotnet user-secrets list`. |
-| "Internal Server Error" from the Next.js routes | The API isn't running, or `API_URL` has the wrong port. |
-| "User not found" when ordering | The logged-in user's email doesn't exist in `booky.db`. Sign up again after pointing the frontend at the API. |
-| The frontend crashes on startup | A missing Upstash variable. The rate-limit middleware reads them on every request. |
-| `dotnet ef` says the build failed | Run `dotnet build` and read the actual compiler errors. |
-| Admin login always fails | The `$` characters in the hash weren't escaped (see above). |
+| The API stops with "Jwt:Key is missing" | The secret isn't set. Check with `dotnet user-secrets list` in `Booky.Api`. |
+| Every shop request returns 401 | `InternalApiKey` and `INTERNAL_API_KEY` differ, or one isn't set. |
+| "Internal Server Error" from the shop's API routes | The API isn't running, or `API_URL` has the wrong port. |
+| "User not found" when ordering | The logged-in email doesn't exist in `booky.db`. Sign up again. |
+| Admin login always fails | `ADMIN_HASHED_PASSWORD` must be the SHA-512 hash from step 2, not a bcrypt hash. |
+| `dotnet ef` says the build failed | Run `dotnet build` to see the compiler errors. |
 
-## Where the migration stands
+## What's next
 
-I moved the backend to .NET one route at a time, keeping the frontend working at each step.
-
-- **Done in .NET:** downloads, Stripe orders, users, admin, products, reviews, password reset and orders.
-- **In progress:** unit tests for the order and user services.
-
-## What I'd do next
-
-- Host the API somewhere public so the demo runs end to end again.
-- Add more interactivity to the site.
-- Improve flow and general optimisations.
+- Move review submission to the API.
+- Replace the single admin login with proper admin accounts.
+- Host the API publicly so the demo works again.
 
 ## Project structure
+
 ```
 Booky/
-├── Booky.Api/                  # ASP.NET Core Web API
-│   ├── Controllers/            # HTTP endpoints (thin, delegate to services)
-│   ├── Services/               # Business rules: orders, users, downloads, products, admin, password reset
-│   ├── Data/                   # EF Core DbContext and entities
-│   ├── Migrations/             # EF Core migrations
-│   ├── Utility/                # Shared validation helpers
-│   └── Program.cs              # DI setup and service-key middleware
-├── src/                        # Next.js frontend
-│   ├── app/                    # Pages, route handlers (thin proxies to the API) and Stripe webhook
-│   ├── actions/                # Server actions
-│   ├── components/             # UI components
-│   ├── email/                  # React Email templates
-│   ├── lib/                    # Helpers and API clients
-│   └── middleware.ts           # Upstash rate limiting
-├── .github/workflows/          # CI
-└── local_setup_guide.md        # Detailed local setup
+├── Booky.Api/              # ASP.NET Core Web API
+│   ├── Controllers/        # Endpoints: Frontend (shop), Warehouse (staff), Shared
+│   ├── Services/           # Business rules
+│   ├── Data/               # EF Core DbContext
+│   ├── Migrations/         # EF Core migrations
+│   ├── Extensions/         # Service registration and request pipeline
+│   └── Utility/            # Access middleware, JWTs, password hashing
+├── Booky.Api.Tests/        # xUnit tests for the services and API
+├── Booky.Contracts/        # Entities and types shared by the .NET projects
+├── Booky.Frontend/         # Next.js shop and admin area
+│   ├── app/                # Pages, route handlers and the Stripe webhook
+│   ├── actions/            # Server actions
+│   ├── components/         # UI components
+│   ├── email/              # React Email templates
+│   ├── lib/                # Helpers and API clients
+│   └── middleware.ts       # Admin login and rate limiting
+├── Booky.Warehouse/        # Blazor staff app
+│   ├── Components/         # Pages, layout and shared components
+│   └── Services/           # API clients and login state
+└── .github/workflows/      # CI
 ```

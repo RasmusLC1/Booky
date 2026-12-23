@@ -6,7 +6,7 @@ public class UserServiceTests
     public async Task Register_StoresHashedPassword_AndNormalisesEmailAndUsername()
     {
         using var db = new TestDb();
-        var sut = new UserService(db.Context);
+        var sut = new UserService(db.Context, new CredentialService());
 
         var result = await sut.RegisterAsync("  Test@Example.com ", "Tester", "correct-horse");
 
@@ -22,7 +22,7 @@ public class UserServiceTests
     public async Task Register_DuplicateEmail_IsRejected()
     {
         using var db = new TestDb();
-        var sut = new UserService(db.Context);
+        var sut = new UserService(db.Context, new CredentialService());
         await sut.RegisterAsync("a@b.com", "first", "password1");
 
         var result = await sut.RegisterAsync("A@B.com", "second", "password1");
@@ -35,7 +35,7 @@ public class UserServiceTests
     public async Task Register_DuplicateUsername_IsRejected()
     {
         using var db = new TestDb();
-        var sut = new UserService(db.Context);
+        var sut = new UserService(db.Context, new CredentialService());
         await sut.RegisterAsync("first@b.com", "alice", "password1");
 
         var result = await sut.RegisterAsync("second@b.com", "ALICE", "password1");
@@ -48,7 +48,7 @@ public class UserServiceTests
     public async Task VerifyLogin_ValidCredentialsAndNormalizedEmail_Succeeds()
     {
         using var db = new TestDb();
-        var sut = new UserService(db.Context);
+        var sut = new UserService(db.Context, new CredentialService());
         await sut.RegisterAsync("buyer@example.com", "buyer", "correct-horse");
 
         var result = await sut.VerifyLoginAsync("  BUYER@EXAMPLE.COM ", "correct-horse");
@@ -62,7 +62,7 @@ public class UserServiceTests
     public async Task VerifyLogin_WrongPassword_ReportsPasswordField()
     {
         using var db = new TestDb();
-        var sut = new UserService(db.Context);
+        var sut = new UserService(db.Context, new CredentialService());
         await sut.RegisterAsync("a@b.com", "first", "password1");
 
         var result = await sut.VerifyLoginAsync("a@b.com", "not-the-password");
@@ -75,7 +75,7 @@ public class UserServiceTests
     public async Task VerifyLogin_UnknownEmail_ReportsEmailField()
     {
         using var db = new TestDb();
-        var sut = new UserService(db.Context);
+        var sut = new UserService(db.Context, new CredentialService());
 
         var result = await sut.VerifyLoginAsync("nobody@b.com", "whatever");
 
@@ -87,7 +87,7 @@ public class UserServiceTests
     public async Task EnsureUser_CreatesUserAndIsIdempotentForExistingEmail()
     {
         using var db = new TestDb();
-        var sut = new UserService(db.Context);
+        var sut = new UserService(db.Context, new CredentialService());
 
         await sut.EnsureUserAsync("  Reader@Example.com ", "Reader One");
         await sut.EnsureUserAsync("reader@example.com", "Different Name");
@@ -103,7 +103,7 @@ public class UserServiceTests
     public async Task EnsureUser_UsesEmailPrefixWhenNameMissing_AndSuffixesOnUsernameCollision()
     {
         using var db = new TestDb();
-        var sut = new UserService(db.Context);
+        var sut = new UserService(db.Context, new CredentialService());
         await sut.RegisterAsync("first@example.com", "alex", "password1");
 
         await sut.EnsureUserAsync("alex@example.com", "Alex");
@@ -122,7 +122,7 @@ public class UserServiceTests
     public async Task GetByEmail_NormalizesEmail_AndReturnsNullWhenMissingOrBlank()
     {
         using var db = new TestDb();
-        var sut = new UserService(db.Context);
+        var sut = new UserService(db.Context, new CredentialService());
         await sut.RegisterAsync("member@example.com", "member", "password1");
 
         var found = await sut.GetByEmailAsync("  MEMBER@EXAMPLE.COM ");
@@ -140,7 +140,7 @@ public class UserServiceTests
     public async Task DeleteUser_ExistingIdDeletesUser_BlankOrUnknownReturnsFalse()
     {
         using var db = new TestDb();
-        var sut = new UserService(db.Context);
+        var sut = new UserService(db.Context, new CredentialService());
         await sut.RegisterAsync("delete-me@example.com", "deleteme", "password1");
         var user = await db.Context.Users.SingleAsync();
 

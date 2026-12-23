@@ -1,0 +1,203 @@
+/*!*****************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ../node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[13].oneOf[10].use[2]!../node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[13].oneOf[10].use[3]!./components/catalog/filter.css ***!
+  \*****************************************************************************************************************************************************************************************************************************************************************************/
+/* Base styles for the dropdown container */
+.menuContainer {
+  transition: all 0.5s ease-in-out; 
+  overflow: hidden;       /* hide content when collapsed */
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  align-items: flex-start;         
+  text-align: left;
+  width: 30vw;
+
+  /* Default to closed state */
+  max-height: 0;
+  opacity: 0;
+  margin-top: 0;
+}
+
+/* When open, expand smoothly */
+.menuContainer.open {
+  margin-left: 5%; /* or remove if you don't want it offset */
+  max-height: 15rem; 
+  opacity: 1;
+}
+
+/* Explicit .closed class for clarity */
+.menuContainer.closed {
+  max-height: 0;
+  opacity: 0;
+  margin-top: 0;
+  
+}
+
+.hamburger{
+  flex:auto;
+  width: 10px;
+  margin-bottom: -60px;
+  margin-left: 20px;
+}
+/*!**************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ../node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[13].oneOf[10].use[2]!../node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[13].oneOf[10].use[3]!./components/productCard.css ***!
+  \**************************************************************************************************************************************************************************************************************************************************************************/
+/* product-card.css */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.card-image-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3; /* More book-like proportions */
+}
+
+.card-header,
+.card-content,
+.card-footer {
+  padding: 0.75rem;
+}
+
+.buttons-row {
+  display: flex;
+  gap: 1.2rem; /* Adjust spacing between buttons */
+  justify-content: space-between; /* Distribute buttons evenly */
+  margin-left: -6%;
+}
+
+
+.card-title {
+  font-size: 1.1rem;
+  font-weight: bold;
+  text-align: center;
+}
+
+.card-content {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.button-full-width {
+  width: 100%;
+}
+
+
+
+.card-description {
+  color: #6b7280; /* Gray color */
+  font-size: 0.875rem;
+}
+
+
+.line-clamp-4 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
+.button-full-width {
+  width: 100%;
+}
+
+/* Skeleton Loader */
+.skeleton-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  height: 100%;
+  animation: pulse 1.5s infinite;
+}
+
+.skeleton-card-header {
+  padding: 1rem;
+}
+
+.skeleton-card-title {
+  width: 75%;
+  height: 1.5rem;
+  background-color: #e5e7eb;
+  border-radius: 0.375rem;
+}
+
+.skeleton-card-description {
+  width: 50%;
+  height: 1rem;
+  background-color: #e5e7eb;
+  border-radius: 0.375rem;
+}
+
+.skeleton-content {
+  padding: 1rem;
+  gap: 0.5rem;
+}
+
+.skeleton-line {
+  width: 100%;
+  height: 1rem;
+  background-color: #e5e7eb;
+  border-radius: 0.375rem;
+}
+
+.skeleton-line-short {
+  width: 75%;
+}
+
+@keyframes pulse {
+  0% {
+    background-color: #f3f4f6;
+  }
+  50% {
+    background-color: #e5e7eb;
+  }
+  100% {
+    background-color: #f3f4f6;
+  }
+}
+
+/*!************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ../node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[13].oneOf[10].use[2]!../node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[13].oneOf[10].use[3]!./components/catalog/productClient.css ***!
+  \************************************************************************************************************************************************************************************************************************************************************************************/
+/* Wrapper for the entire products section */
+.products-container {
+    position: relative;
+    padding: 1rem;
+  }
+  
+  /* Position the button in the top-right corner */
+  .button-wrapper {
+    position: absolute;
+    top: 4rem;
+    right: 1rem;
+    z-index: 10;
+  }
+  
+  /* Button style (optional) */
+  .button-wrapper button {
+    background-color: darkgreen;
+    color: #fff;
+    border: none;
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  
+  .button-wrapper button:hover {
+    background-color: green;
+  }
+  

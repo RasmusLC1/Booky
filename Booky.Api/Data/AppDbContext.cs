@@ -8,6 +8,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Review> Reviews => Set<Review>();
     public DbSet<DownloadVerification> DownloadVerifications => Set<DownloadVerification>();
     public DbSet<PasswordReset> PasswordResets => Set<PasswordReset>();
+    public DbSet<Employee> Employees => Set<Employee>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -15,6 +16,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         b.Entity<User>().HasIndex(u => u.Username).IsUnique();
         b.Entity<PasswordReset>().HasIndex(p => p.Token).IsUnique();
 
+        b.Entity<Order>().HasIndex(o => o.PaymentId).IsUnique();
         b.Entity<Order>().HasOne(o => o.User).WithMany(u => u.Orders)
             .HasForeignKey(o => o.UserId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<Order>().HasOne(o => o.Product).WithMany(p => p.Orders)
@@ -31,6 +33,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         // Prisma's default for a required relation is Restrict
         b.Entity<PasswordReset>().HasOne(p => p.User).WithMany(u => u.PasswordResets)
             .HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Restrict);
+
+        b.Entity<Employee>(e =>
+        {
+            e.HasIndex(x => x.Email).IsUnique();
+            e.Property(x => x.Role).HasConversion<string>(); // For enum convertion
+        });
     }
 
     // Replaces Prisma's @updatedAt

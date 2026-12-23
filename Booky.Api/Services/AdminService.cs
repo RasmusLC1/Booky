@@ -1,8 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-public sealed record SalesStatsDto(long TotalCents, int NumberOfSales);
-public sealed record CustomerStatsDto(int UserCount, long TotalOrderCents);
-public sealed record ProductStatsDto(int ActiveCount, int InactiveCount);
+
 
 public class AdminService(AppDbContext db)
 {
@@ -26,7 +24,7 @@ public class AdminService(AppDbContext db)
 
         return new AdminDashboardDto(
             Sales: new SalesStatsDto(totalOrderCents, orderCount),
-            Customers: new CustomerStatsDto(userCount, totalOrderCents),
+            Users: new UserStatsDto(userCount, totalOrderCents),
             Products: new ProductStatsDto(activeCount, inactiveCount));
     }
 

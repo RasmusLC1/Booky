@@ -6,7 +6,8 @@ public record CreateOrderResult(
 public sealed record FulfillOrderRequest(
     string ProductId,
     string Email,
-    int PriceInCents);
+    int PriceInCents,
+    string? PaymentId = null);
 
 public sealed record FulfillOrderResponse(
     string OrderId,
@@ -57,6 +58,10 @@ public class OrderService(AppDbContext db, ILogger<OrderService> logger)
         if (string.IsNullOrWhiteSpace(req.ProductId) || string.IsNullOrWhiteSpace(req.Email))
             return (null, "ProductId and Email are required.", 400);
 
+        // Stripe can deliver the same event more than once
+        if (await FindFulfilledAsync(req.PaymentId, ct) is { } existing)
+            return (existing, null, 200);
+
         var normalizedEmail = req.Email.Trim().ToLowerInvariant();
 
         var product = await db.Products
@@ -80,7 +85,8 @@ public class OrderService(AppDbContext db, ILogger<OrderService> logger)
             Id = Guid.NewGuid().ToString(),
             UserId = user.Id,
             ProductId = product.Id,
-            PriceInCents = req.PriceInCents
+            PriceInCents = req.PriceInCents,
+            PaymentId = string.IsNullOrWhiteSpace(req.PaymentId) ? null : req.PaymentId
         };
         db.Orders.Add(order);
 
@@ -92,8 +98,21 @@ public class OrderService(AppDbContext db, ILogger<OrderService> logger)
         };
         db.DownloadVerifications.Add(verification);
 
-        await db.SaveChangesAsync(ct);
-        await tx.CommitAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+        }
+        catch (DbUpdateException) // two deliveries racing; the unique index catches it
+        {
+            await tx.RollbackAsync(ct);
+            db.ChangeTracker.Clear();
+
+            if (await FindFulfilledAsync(req.PaymentId, ct) is { } winner)
+                return (winner, null, 200);
+
+            throw;
+        }
 
         return (
             new FulfillOrderResponse(
@@ -107,5 +126,38 @@ public class OrderService(AppDbContext db, ILogger<OrderService> logger)
                 verification.Id),
             null,
             201);
+    }
+
+    // The order already recorded for this payment, with a fresh download link, or null
+    private async Task<FulfillOrderResponse?> FindFulfilledAsync(string? paymentId, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(paymentId))
+            return null;
+
+        var order = await db.Orders
+            .AsNoTracking()
+            .Include(o => o.Product)
+            .FirstOrDefaultAsync(o => o.PaymentId == paymentId, ct);
+
+        if (order is null)
+            return null;
+
+        var verification = new DownloadVerification
+        {
+            ProductId = order.ProductId,
+            ExpiresAt = DateTime.UtcNow.AddHours(24)
+        };
+        db.DownloadVerifications.Add(verification);
+        await db.SaveChangesAsync(ct);
+
+        return new FulfillOrderResponse(
+            order.Id,
+            order.CreatedAt,
+            order.PriceInCents,
+            order.ProductId,
+            order.Product.Name,
+            order.Product.ImagePath,
+            order.Product.Description,
+            verification.Id);
     }
 }

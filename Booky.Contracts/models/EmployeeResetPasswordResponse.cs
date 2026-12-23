@@ -1,0 +1,1 @@
+public sealed record ResetPasswordResponse(string TemporaryPassword);

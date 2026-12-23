@@ -1,0 +1,10 @@
+{
+  "/api/getProductReview/[productid]/route": "app/api/getProductReview/[productid]/route.js",
+  "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
+  "/(customerFacing)/products/download/[downloadVerificationID]/route": "app/(customerFacing)/products/download/[downloadVerificationID]/route.js",
+  "/(customerFacing)/page": "app/(customerFacing)/page.js",
+  "/(customerFacing)/login/page": "app/(customerFacing)/login/page.js",
+  "/(customerFacing)/orders/page": "app/(customerFacing)/orders/page.js",
+  "/(customerFacing)/products/[id]/purchase/page": "app/(customerFacing)/products/[id]/purchase/page.js",
+  "/(customerFacing)/products/page": "app/(customerFacing)/products/page.js"
+}
