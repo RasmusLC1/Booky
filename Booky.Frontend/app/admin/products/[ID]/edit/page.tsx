@@ -21,7 +21,7 @@ async function getProduct(id: string): Promise<ProductDto | null> {
   if (!id.trim()) return null;
 
   const res = await fetch(
-    `${process.env.API_URL}/api/products/specific?id=${encodeURIComponent(id)}`,
+    `${process.env.API_URL}/api/products/byid?id=${encodeURIComponent(id)}`,
     {
       headers: {
         "X-Internal-Key": process.env.INTERNAL_API_KEY!,
@@ -44,9 +44,9 @@ async function getProduct(id: string): Promise<ProductDto | null> {
 export default async function EditProductPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ ID: string }>;
 }) {
-  const { id } = await params;
+  const { ID: id } = await params;
   const product = await getProduct(id);
 
   if (!product) {

@@ -1,4 +1,5 @@
 import { Nav, NavLink } from "../../components/ui/Nav";
+import { EdgeStoreProvider } from "../../lib/edgestore";
 
 // Prevents cache to prevent storage conflict in case of updates for admin
 // website is therefore always refreshing on admin page
@@ -23,7 +24,8 @@ export default function AdminLayout({
       </Nav>
 
       <div className = "container my-6">
-          {children}
+          {/* Uploads go through /admin, so only the admin can use them */}
+          <EdgeStoreProvider basePath="/admin/api/edgestore">{children}</EdgeStoreProvider>
       </div>
     </div>
 

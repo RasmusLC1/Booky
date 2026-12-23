@@ -1,4 +1,5 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { getServerSession } from "next-auth";
 import Stripe from "stripe";
 import { CheckoutForm } from "./_components/CheckoutForm";
 import { fetchProductById } from "@/lib/products";
@@ -12,6 +13,11 @@ export default async function PurchasePage({
 }) {
   const { id } = await params;
 
+  // An order belongs to an account, so log in before paying
+  const session = await getServerSession();
+  const email = session?.user?.email;
+  if (!email) redirect("/login");
+
   const product = await fetchProductById(id);
 
   if (!product) return notFound();
@@ -23,7 +29,7 @@ export default async function PurchasePage({
   const paymentIntent = await stripe.paymentIntents.create({
     amount: product.priceInCents,
     currency: "USD",
-    metadata: { productId: product.id },
+    metadata: { productId: product.id, email },
   });
 
   if (paymentIntent.client_secret == null) {
@@ -35,6 +41,7 @@ export default async function PurchasePage({
   return (
     <CheckoutForm
       product={product}
+      customerEmail={email}
       clientSecret={paymentIntent.client_secret}
     />
   );

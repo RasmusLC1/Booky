@@ -69,9 +69,14 @@ export default function Login() {
       password,
       callbackUrl: "/",
       redirect: false,
-    });
+    }).catch(() => null); // throws when the rate limiter answers instead of NextAuth
 
-    if (result?.error) {
+    if (!result) {
+      setErrors({ email: "Could not log in. Wait a minute and try again." });
+      return;
+    }
+
+    if (result.error) {
       setErrors({ email: "Invalid email or password" });
     } else {
       // Manually redirect if signIn was successful

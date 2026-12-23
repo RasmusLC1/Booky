@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(
   req: NextRequest,
-  context: { params: Promise<{ id: string }> }
+  context: { params: Promise<{ ID: string }> }
 ) {
-  const { id } = await context.params;
+  const { ID: id } = await context.params;
 
   if (!id.trim()) {
     return NextResponse.json({ error: "Invalid product ID" }, { status: 400 });

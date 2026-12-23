@@ -16,6 +16,7 @@ public class ApiFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("InternalApiKey", Key);
+        builder.UseSetting("Jwt:Key", "test-signing-key-of-at-least-32-characters");
         builder.UseSetting("ConnectionStrings:Default", _db);
 
         lock (_schemaLock)

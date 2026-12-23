@@ -23,7 +23,7 @@ import { FormEvent, useState } from "react";
 import "./banner.css";
 
 const stripePromise = loadStripe(
-  process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY as string
+  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY as string
 );
 
 type CheckoutFormProps = {
@@ -34,9 +34,10 @@ type CheckoutFormProps = {
     description: string;
     id: string;
   };
+  customerEmail: string;
   clientSecret: string;
 };
-export function CheckoutForm({ product, clientSecret }: CheckoutFormProps) {
+export function CheckoutForm({ product, customerEmail, clientSecret }: CheckoutFormProps) {
   return (
     <div className="max-w-5xl w-full mx-auto space-y-8">
       {/* Demo Banner */}
@@ -71,7 +72,11 @@ export function CheckoutForm({ product, clientSecret }: CheckoutFormProps) {
       </div>
 
       <Elements options={{ clientSecret }} stripe={stripePromise}>
-        <Form priceInCents={product.priceInCents} productid={product.id} />
+        <Form
+          priceInCents={product.priceInCents}
+          productid={product.id}
+          customerEmail={customerEmail}
+        />
       </Elements>
     </div>
   );
@@ -80,25 +85,26 @@ export function CheckoutForm({ product, clientSecret }: CheckoutFormProps) {
 function Form({
   priceInCents,
   productid,
+  customerEmail,
 }: {
   priceInCents: number;
   productid: string;
+  customerEmail: string;
 }) {
   const stripe = useStripe();
   const elements = useElements();
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
-  const [email, setEmail] = useState<string>();
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
 
-    if (stripe == null || elements == null || email == null) return;
+    if (stripe == null || elements == null) return;
 
     setIsLoading(true);
 
     // Check ofr existing order
-    const orderExists = await userOrderExists(email, productid);
+    const orderExists = await userOrderExists(customerEmail, productid);
 
     if (orderExists) {
       setErrorMessage(
@@ -141,7 +147,7 @@ function Form({
           <PaymentElement />
           <div className="mt-4">
             <LinkAuthenticationElement
-              onChange={(e) => setEmail(e.value.email)}
+              options={{ defaultValues: { email: customerEmail } }}
             />
           </div>
         </CardContent>

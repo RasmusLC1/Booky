@@ -9,7 +9,7 @@ using static EmployeeService;
 [ApiController]
 [Route("api/warehouse/employees")]
 [Authorize]
-public class EmployeesController(EmployeeService employees, PasswordResetService passwordReset) : ControllerBase
+public class EmployeesController(EmployeeService employees) : ControllerBase
 {
     [HttpPost]
     [Authorize(Roles = EmployeeRoles.AdminOrHR)]
@@ -32,6 +32,10 @@ public class EmployeesController(EmployeeService employees, PasswordResetService
         if (errors.Count > 0)
             return BadRequest(new { error = errors });
 
+        // HR can create employees, but only an admin can create another admin
+        if (req.Role!.Trim() == EmployeeRoles.Admin && !User.IsInRole(EmployeeRoles.Admin))
+            return Forbid();
+
         var id = await employees.CreateAsync(req, ct);
 
         return id is null
@@ -43,6 +47,11 @@ public class EmployeesController(EmployeeService employees, PasswordResetService
     [Authorize(Roles = EmployeeRoles.AdminOrIT)]
     public async Task<IActionResult> SetMustResetPassword(string id, CancellationToken ct)
     {
+        // IT can reset passwords, but not take over an admin account
+        var role = await employees.GetRoleAsync(id, ct);
+        if (role == EmployeeRoles.Admin && !User.IsInRole(EmployeeRoles.Admin))
+            return Forbid();
+
         var temporary = await employees.ResetPasswordAsync(id, ct);
         return temporary is null
             ? NotFound()

@@ -1,11 +1,10 @@
 {
+  "/api/getProductReview/[productid]/route": "app/api/getProductReview/[productid]/route.js",
   "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
-  "/api/edgestore/[...edgestore]/route": "app/api/edgestore/[...edgestore]/route.js",
+  "/(customerFacing)/products/download/[downloadVerificationID]/route": "app/(customerFacing)/products/download/[downloadVerificationID]/route.js",
   "/(customerFacing)/page": "app/(customerFacing)/page.js",
-  "/(customerFacing)/products/page": "app/(customerFacing)/products/page.js",
-  "/admin/page": "app/admin/page.js",
+  "/(customerFacing)/login/page": "app/(customerFacing)/login/page.js",
   "/(customerFacing)/orders/page": "app/(customerFacing)/orders/page.js",
-  "/admin/users/page": "app/admin/users/page.js",
-  "/admin/products/page": "app/admin/products/page.js",
-  "/admin/products/new/page": "app/admin/products/new/page.js"
+  "/(customerFacing)/products/[id]/purchase/page": "app/(customerFacing)/products/[id]/purchase/page.js",
+  "/(customerFacing)/products/page": "app/(customerFacing)/products/page.js"
 }

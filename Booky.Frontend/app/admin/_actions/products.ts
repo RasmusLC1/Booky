@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { requireAdmin } from "@/lib/adminAuth";
 
 const addSchema = z.object({
   name: z.string().min(1),
@@ -34,6 +35,8 @@ function revalidateProductPages() {
 }
 
 export async function addProduct(_prevState: unknown, formData: FormData) {
+  await requireAdmin();
+
   const parsed = addSchema.safeParse(Object.fromEntries(formData.entries()));
   if (!parsed.success) {
     return parsed.error.formErrors.fieldErrors;
@@ -58,6 +61,8 @@ export async function toggleProductAvailability(
   id: string,
   isAvailableForPurchase: boolean
 ) {
+  await requireAdmin();
+
   const res = await fetch(
     `${process.env.API_URL}/api/products/${encodeURIComponent(id)}/availability`,
     {
@@ -78,6 +83,8 @@ export async function toggleProductAvailability(
 export async function deleteProduct(
   id: string
 ): Promise<{ deleted: boolean; notFound?: boolean }> {
+  await requireAdmin();
+
   const res = await fetch(
     `${process.env.API_URL}/api/products/${encodeURIComponent(id)}`,
     {
@@ -104,6 +111,8 @@ export async function updateProduct(
   _prevState: unknown,
   formData: FormData
 ) {
+  await requireAdmin();
+
   const parsed = editSchema.safeParse(Object.fromEntries(formData.entries()));
   if (!parsed.success) {
     return parsed.error.formErrors.fieldErrors;

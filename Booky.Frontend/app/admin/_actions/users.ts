@@ -1,8 +1,12 @@
 "use server";
 
+import { requireAdmin } from "@/lib/adminAuth";
+
 export async function deleteUser(
   id: string
 ): Promise<{ deleted: boolean; notFound?: boolean }> {
+  await requireAdmin();
+
   const res = await fetch(
     `${process.env.API_URL}/api/users/${encodeURIComponent(id)}`,
     {

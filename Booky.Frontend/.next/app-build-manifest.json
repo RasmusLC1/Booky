@@ -17,30 +17,10 @@
       "static/css/app/(customerFacing)/page.css",
       "static/chunks/app/(customerFacing)/page.js"
     ],
-    "/api/edgestore/[...edgestore]/route": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/api/edgestore/[...edgestore]/route.js"
-    ],
     "/api/getProductReview/[productid]/route": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
       "static/chunks/app/api/getProductReview/[productid]/route.js"
-    ],
-    "/admin/layout": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/admin/layout.js"
-    ],
-    "/admin/loading": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/admin/loading.js"
-    ],
-    "/admin/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/admin/page.js"
     ],
     "/api/auth/[...nextauth]/route": [
       "static/chunks/webpack.js",
@@ -53,11 +33,11 @@
       "static/css/app/(customerFacing)/login/page.css",
       "static/chunks/app/(customerFacing)/login/page.js"
     ],
-    "/(customerFacing)/products/[id]/purchase/page": [
+    "/(customerFacing)/orders/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/css/app/(customerFacing)/products/[id]/purchase/page.css",
-      "static/chunks/app/(customerFacing)/products/[id]/purchase/page.js"
+      "static/css/app/(customerFacing)/orders/page.css",
+      "static/chunks/app/(customerFacing)/orders/page.js"
     ],
     "/(customerFacing)/products/page": [
       "static/chunks/webpack.js",
@@ -65,26 +45,16 @@
       "static/css/app/(customerFacing)/products/page.css",
       "static/chunks/app/(customerFacing)/products/page.js"
     ],
-    "/(customerFacing)/orders/page": [
+    "/(customerFacing)/products/[id]/purchase/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/css/app/(customerFacing)/orders/page.css",
-      "static/chunks/app/(customerFacing)/orders/page.js"
+      "static/css/app/(customerFacing)/products/[id]/purchase/page.css",
+      "static/chunks/app/(customerFacing)/products/[id]/purchase/page.js"
     ],
-    "/admin/users/page": [
+    "/(customerFacing)/products/download/[downloadVerificationID]/route": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/admin/users/page.js"
-    ],
-    "/admin/products/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/admin/products/page.js"
-    ],
-    "/admin/products/new/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/admin/products/new/page.js"
+      "static/chunks/app/(customerFacing)/products/download/[downloadVerificationID]/route.js"
     ]
   }
 }

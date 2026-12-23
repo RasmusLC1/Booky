@@ -97,9 +97,18 @@ public class UserService(AppDbContext db, CredentialService credentials)
         if (string.IsNullOrWhiteSpace(id))
             return false;
 
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+
+        // Password resets don't cascade, so they would block deleting the user
+        await db.PasswordResets
+            .Where(p => p.UserId == id)
+            .ExecuteDeleteAsync(ct);
+
         var deleted = await db.Users
             .Where(u => u.Id == id)
             .ExecuteDeleteAsync(ct);
+
+        await tx.CommitAsync(ct);
 
         return deleted > 0;
     }

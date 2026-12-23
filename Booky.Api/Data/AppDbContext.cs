@@ -16,6 +16,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         b.Entity<User>().HasIndex(u => u.Username).IsUnique();
         b.Entity<PasswordReset>().HasIndex(p => p.Token).IsUnique();
 
+        b.Entity<Order>().HasIndex(o => o.PaymentId).IsUnique();
         b.Entity<Order>().HasOne(o => o.User).WithMany(u => u.Orders)
             .HasForeignKey(o => o.UserId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<Order>().HasOne(o => o.Product).WithMany(p => p.Orders)

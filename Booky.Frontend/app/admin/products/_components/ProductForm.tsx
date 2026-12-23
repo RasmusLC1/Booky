@@ -72,7 +72,8 @@ export function ProductForm({ product }: ProductFormProps) {
         uploadedImageUrl = imageRes.url;
       }
 
-      if (!uploadedFileUrl || !uploadedImageUrl) {
+      // When editing, the API keeps the current file if no new one is uploaded
+      if (!product && (!uploadedFileUrl || !uploadedImageUrl)) {
         alert("Please upload both the file and image before submitting.");
         return;
       }

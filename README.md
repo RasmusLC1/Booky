@@ -29,7 +29,7 @@ Employee → Blazor warehouse  ── JWT ──────────┘
 | Auth | NextAuth (credentials, Google, GitHub), JWT for employees, bcrypt password hashing |
 | Payments and email | Stripe (test mode), Resend |
 | File storage | EdgeStore |
-| Validation | Zod |
+| Validation and protection | Zod, Upstash rate limiting |
 | Tests | xUnit |
 
 ## What it does
@@ -37,8 +37,8 @@ Employee → Blazor warehouse  ── JWT ──────────┘
 **Shop**
 
 - **Accounts:** register, log in with email, Google or GitHub, and view your orders.
-- **Payments:** Stripe checkout, with a webhook that records the order in the API.
-- **Downloads:** the API issues download links that expire after 24 hours and streams the file, so the storage URL is not shown to the browser.
+- **Payments:** Stripe checkout for logged-in customers, with a webhook that records each payment once.
+- **Downloads:** only someone who bought a book can download it. The API issues links that expire after 24 hours and streams the file, so the storage URL is not shown to the browser.
 - **Password reset:** emailed links that expire after 10 minutes.
 - **Order history emails:** customers can have their orders and fresh download links sent to their inbox.
 - **Ratings:** star ratings are shown per product. Submitting reviews has not been moved to the new backend yet.
@@ -47,7 +47,7 @@ Employee → Blazor warehouse  ── JWT ──────────┘
 **Warehouse**
 
 - **Products:** search by name, edit and create.
-- **Employees:** Admin and HR can create accounts.
+- **Employees:** Admin and HR can create accounts. Only an Admin can create another Admin.
 - **Password resets:** Admin and IT can issue a temporary password, which the employee must change at the next login.
 
 ## Running it locally
@@ -76,7 +76,6 @@ dotnet run
 - `InternalApiKey` is the service key the shop must send with every request.
 - `Jwt:Key` signs employee logins. The API won't start without it.
 - `dotnet ef database update` applies the migrations to `booky.db` in the `Booky.Api` folder.
-- If that command reports `PendingModelChangesWarning`, a migration is missing (see [Known issues](#known-issues)). Run `dotnet ef migrations add AddMustChangePassword`, then update again.
 
 The API runs at http://localhost:5042. To check it:
 
@@ -114,7 +113,7 @@ GITHUB_SECRET=
 
 # Payments
 STRIPE_SECRET_KEY=sk_test_...
-NEXT_PUBLIC_STRIPE_PUBLIC_KEY=pk_test_...
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
 STRIPE_WEBHOOK_SECRET=whsec_...
 
 # Email
@@ -124,6 +123,10 @@ SENDER_EMAIL=
 # File uploads
 EDGE_STORE_ACCESS_KEY=
 EDGE_STORE_SECRET_KEY=
+
+# Rate limiting (optional, off when empty)
+UPSTASH_REDIS_REST_URL=
+UPSTASH_REDIS_REST_TOKEN=
 
 # Admin area
 ADMIN_USERNAME=
@@ -180,18 +183,11 @@ VALUES ('first-admin', 'admin@example.com', '<bcrypt hash>', 'Admin', 'Admin', 0
 
 ## Tests
 
-The API tests need a JWT key from the environment, because they don't read user-secrets.
-
 ```sh
-# macOS, Linux or Git Bash
-Jwt__Key="any-test-string-of-at-least-32-characters" dotnet test Booky.Api.Tests
-```
-
-```powershell
-# PowerShell
-$env:Jwt__Key = "any-test-string-of-at-least-32-characters"
 dotnet test Booky.Api.Tests
 ```
+
+They run against in-memory SQLite, so they need no setup. GitHub Actions runs them on every push and also builds both web apps.
 
 ## Other commands
 
@@ -200,6 +196,7 @@ dotnet test Booky.Api.Tests
 | `npm run build` | `Booky.Frontend` | Production build of the shop |
 | `npm run start` | `Booky.Frontend` | Serve the production build |
 | `npm run lint` | `Booky.Frontend` | Check for lint errors |
+| `npm run email` | `Booky.Frontend` | Preview the email templates on port 3001 |
 | `dotnet ef migrations add <Name>` | `Booky.Api` | Create a migration after changing the entities |
 | `dotnet ef database update` | `Booky.Api` | Apply migrations to `booky.db` |
 
@@ -214,22 +211,9 @@ dotnet test Booky.Api.Tests
 | Admin login always fails | `ADMIN_HASHED_PASSWORD` must be the SHA-512 hash from step 2, not a bcrypt hash. |
 | `dotnet ef` says the build failed | Run `dotnet build` to see the compiler errors. |
 
-## Known issues
-
-- The migration for `Employee.MustChangePassword` is missing, so `dotnet ef database update` fails until one is added.
-- Employees are asked to change their password at every login, which blocks the rest of the warehouse app.
-- Resetting a customer password saves one that can't be used to log in.
-- Orders paid through Stripe are not recorded. Use "DEMO Add Order" instead.
-- Expiring download links always lead to the "expired" page.
-- Editing products and deleting users from `/admin` fails.
-- `UserServiceTests` is out of date, so the test project doesn't compile.
-- The CI workflow still uses .NET 9 and the old frontend location.
-
 ## What's next
 
-- Fix the issues above.
 - Move review submission to the API.
-- Turn rate limiting back on. The Upstash code exists, but isn't active.
 - Replace the single admin login with proper admin accounts.
 - Host the API publicly so the demo works again.
 
@@ -252,7 +236,7 @@ Booky/
 │   ├── components/         # UI components
 │   ├── email/              # React Email templates
 │   ├── lib/                # Helpers and API clients
-│   └── middleware.ts       # Admin login
+│   └── middleware.ts       # Admin login and rate limiting
 ├── Booky.Warehouse/        # Blazor staff app
 │   ├── Components/         # Pages, layout and shared components
 │   └── Services/           # API clients and login state

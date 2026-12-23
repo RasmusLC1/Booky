@@ -39,8 +39,13 @@ export async function POST(req: NextRequest) {
 
   if (event.type === "charge.succeeded") {
     const charge = event.data.object as Stripe.Charge;
-    const productId = charge.metadata?.productid;
-    const email = charge.billing_details?.email;
+    const productId = charge.metadata?.productId;
+    // The logged-in customer, set at checkout. The billing email can be a different one
+    const email = charge.metadata?.email;
+    const paymentId =
+      typeof charge.payment_intent === "string"
+        ? charge.payment_intent
+        : charge.payment_intent?.id ?? charge.id;
     const priceInCents = charge.amount;
 
     if (!productId || !email) {
@@ -60,6 +65,7 @@ export async function POST(req: NextRequest) {
         productId,
         email: normalizedEmail,
         priceInCents,
+        paymentId, // lets the API ignore repeated deliveries
       }),
       cache: "no-store",
     });

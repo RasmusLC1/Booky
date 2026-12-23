@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { EdgeStoreProvider } from '../lib/edgestore'
 import { getServerSession } from "next-auth";
 import SessionProvider from "./components/SessionProvider"
 import "./globals.css";
@@ -35,8 +34,8 @@ export default async function RootLayout({
         suppressHydrationWarning
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {/* Makes the sesion available to any client component and the edgestore as well*/}
-        <SessionProvider session={session}><EdgeStoreProvider>{children}</EdgeStoreProvider></SessionProvider>
+        {/* Makes the session available to any client component */}
+        <SessionProvider session={session}>{children}</SessionProvider>
       </body>
     </html>
   );

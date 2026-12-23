@@ -121,6 +121,9 @@ public class Order : ITimestamped
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
+    // Stripe payment intent. Null for demo orders, unique so a payment is only recorded once
+    public string? PaymentId { get; set; }
+
     public string UserId { get; set; } = "";
     public string ProductId { get; set; } = "";
     public User User { get; set; } = null!;

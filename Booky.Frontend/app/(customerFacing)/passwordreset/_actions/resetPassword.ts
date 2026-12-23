@@ -1,6 +1,5 @@
 "use server";
 
-import bcrypt from "bcrypt";
 import { z } from "zod";
 
 const resetPasswordSchema = z.object({
@@ -37,8 +36,6 @@ export async function sendPasswordReset(formData: FormData): Promise<{
     return { error: { password: "Server configuration error" } };
   }
 
-  const hashedPassword = await bcrypt.hash(password, 12);
-
   try {
     const res = await fetch(`${apiUrl}/api/users/reset-password`, {
       method: "POST",
@@ -48,7 +45,7 @@ export async function sendPasswordReset(formData: FormData): Promise<{
       },
       body: JSON.stringify({
         token,
-        newPassword: hashedPassword,
+        newPassword: password, // the API hashes it
       }),
       cache: "no-store",
     });

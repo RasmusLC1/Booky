@@ -13,6 +13,7 @@ public class EmployeeService(AppDbContext db, CredentialService credentials)
         Name = e.Name,
         Email = e.Email,
         Role = e.Role,
+        MustChangePassword = e.MustChangePassword,
         CreatedAt = e.CreatedAt,
     };
     public async Task<LoginResult> VerifyLoginAsync(string email, string password)
@@ -67,6 +68,9 @@ public class EmployeeService(AppDbContext db, CredentialService credentials)
 
         return employee.Id;
     }
+
+    public async Task<string?> GetRoleAsync(string id, CancellationToken ct = default) =>
+        await db.Employees.Where(e => e.Id == id).Select(e => e.Role).FirstOrDefaultAsync(ct);
 
     public async Task<string?> ResetPasswordAsync(string id, CancellationToken ct = default)
     {

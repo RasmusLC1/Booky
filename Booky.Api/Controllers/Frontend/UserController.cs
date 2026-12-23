@@ -70,7 +70,7 @@ public class UsersController(UserService users, PasswordResetService passwordRes
         return user is null ? NotFound() : Ok(user);
     }
 
-    [HttpDelete("delete-user")]
+    [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteUser(string id, CancellationToken ct = default)
     {
         var deleted = await users.DeleteUser(id, ct);

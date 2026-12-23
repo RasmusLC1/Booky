@@ -2,12 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(
   request: NextRequest,
-  context: { params: Promise<{ downloadVerificationId: string }> }
+  context: { params: Promise<{ downloadVerificationID: string }> }
 ) {
-  const { downloadVerificationId } = await context.params;
+  const { downloadVerificationID } = await context.params;
 
   const res = await fetch(
-    `${process.env.API_URL}/api/downloads/${encodeURIComponent(downloadVerificationId)}`,
+    `${process.env.API_URL}/api/downloads/${encodeURIComponent(downloadVerificationID)}`,
     {
       headers: {
         "X-Internal-Key": process.env.INTERNAL_API_KEY!,

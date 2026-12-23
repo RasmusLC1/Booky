@@ -1,36 +1,44 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isValidPassword } from "./lib/isValidPassword";
+import { isAdmin } from "./lib/adminAuth";
+import { isRateLimited } from "./lib/rateLimit";
 
-// Uses browser authentication to sign in
 export async function middleware(req: NextRequest) {
-  if ((await isAuthenticated(req)) === false) {
+  const { pathname } = req.nextUrl;
+
+  // The admin area uses the browser's built-in login
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    if (await isAdmin(req.headers.get("authorization"))) return;
+
     return new NextResponse("Unauthorized", {
       status: 401,
       headers: { "WWW-Authenticate": "Basic" },
-    })
+    });
+  }
+
+  // Only submissions are limited (logins, sign-ups, password resets, orders), not page views
+  if (req.method === "POST") {
+    const ip =
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "127.0.0.1";
+
+    if (await isRateLimited(ip)) {
+      return NextResponse.json(
+        { error: "Too many requests. Please try again later." },
+        { status: 429, headers: { "Retry-After": "60" } }
+      );
+    }
   }
 }
 
-// Handles authentication of user
-async function isAuthenticated(req: NextRequest) {
-  const authHeader =
-    req.headers.get("authorization") || req.headers.get("Authorization")
-  
-  if (authHeader == null) return false
-  
-  const [username, password] = Buffer.from(authHeader.split(" ")[1], "base64")
-  .toString()
-  .split(":")
-  //   admin found in .env
-  return (
-    username === process.env.ADMIN_USERNAME &&
-    (await isValidPassword(
-      password,
-      process.env.ADMIN_HASHED_PASSWORD as string
-    ))
-  );
-}
-
 export const config = {
-  matcher: ["/admin", "/admin/:path*"],
+  matcher: [
+    "/admin",
+    "/admin/:path*",
+    "/login",
+    "/signup",
+    "/requestpasswordreset",
+    "/passwordreset",
+    "/orders",
+    "/api/auth/callback/:path*",
+    "/api/orders/:path*",
+  ],
 };

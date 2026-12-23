@@ -22,6 +22,22 @@
         "app/api/auth/[...nextauth]/route": "rsc"
       }
     },
+    "40ce5a3c035b081c5b317d88e53b3103a2587ea8d5": {
+      "workers": {
+        "app/(customerFacing)/orders/page": {
+          "moduleId": "(action-browser)/../node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5CRasmus%5C%5CDocuments%5C%5Cprojects%5C%5CBooky%5C%5CBooky.Frontend%5C%5Cactions%5C%5Corders.tsx%22%2C%5B%5B%2240ce5a3c035b081c5b317d88e53b3103a2587ea8d5%22%2C%22emailOrderHistory%22%5D%5D%5D%5D&__client_imported__=true!",
+          "async": true
+        },
+        "app/(customerFacing)/products/page": {
+          "moduleId": "(action-browser)/../node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5CRasmus%5C%5CDocuments%5C%5Cprojects%5C%5CBooky%5C%5CBooky.Frontend%5C%5Cactions%5C%5Corders.tsx%22%2C%5B%5B%2240ce5a3c035b081c5b317d88e53b3103a2587ea8d5%22%2C%22emailOrderHistory%22%5D%5D%5D%5D&__client_imported__=true!",
+          "async": true
+        }
+      },
+      "layer": {
+        "app/(customerFacing)/orders/page": "action-browser",
+        "app/(customerFacing)/products/page": "action-browser"
+      }
+    },
     "6003a7ad9975497a9614c0dcf3be9e2ff2e6c4786c": {
       "workers": {
         "app/(customerFacing)/products/[id]/purchase/page": {
@@ -31,97 +47,6 @@
       },
       "layer": {
         "app/(customerFacing)/products/[id]/purchase/page": "action-browser"
-      }
-    },
-    "40ce5a3c035b081c5b317d88e53b3103a2587ea8d5": {
-      "workers": {
-        "app/(customerFacing)/products/page": {
-          "moduleId": "(action-browser)/../node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5CRasmus%5C%5CDocuments%5C%5Cprojects%5C%5CBooky%5C%5CBooky.Frontend%5C%5Cactions%5C%5Corders.tsx%22%2C%5B%5B%2240ce5a3c035b081c5b317d88e53b3103a2587ea8d5%22%2C%22emailOrderHistory%22%5D%5D%5D%5D&__client_imported__=true!",
-          "async": true
-        },
-        "app/(customerFacing)/orders/page": {
-          "moduleId": "(action-browser)/../node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5CRasmus%5C%5CDocuments%5C%5Cprojects%5C%5CBooky%5C%5CBooky.Frontend%5C%5Cactions%5C%5Corders.tsx%22%2C%5B%5B%2240ce5a3c035b081c5b317d88e53b3103a2587ea8d5%22%2C%22emailOrderHistory%22%5D%5D%5D%5D&__client_imported__=true!",
-          "async": true
-        }
-      },
-      "layer": {
-        "app/(customerFacing)/products/page": "action-browser",
-        "app/(customerFacing)/orders/page": "action-browser"
-      }
-    },
-    "40bfc339fb532e64efd3ac2319d3833669ab07e46b": {
-      "workers": {
-        "app/admin/users/page": {
-          "moduleId": "(action-browser)/../node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5CRasmus%5C%5CDocuments%5C%5Cprojects%5C%5CBooky%5C%5CBooky.Frontend%5C%5Capp%5C%5Cadmin%5C%5C_actions%5C%5Cusers.ts%22%2C%5B%5B%2240bfc339fb532e64efd3ac2319d3833669ab07e46b%22%2C%22deleteUser%22%5D%5D%5D%5D&__client_imported__=true!",
-          "async": false
-        }
-      },
-      "layer": {
-        "app/admin/users/page": "action-browser"
-      }
-    },
-    "40f4476cdcd99ca84ff537ee929d20a1225c26f11d": {
-      "workers": {
-        "app/admin/products/page": {
-          "moduleId": "(action-browser)/../node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5CRasmus%5C%5CDocuments%5C%5Cprojects%5C%5CBooky%5C%5CBooky.Frontend%5C%5Capp%5C%5Cadmin%5C%5C_actions%5C%5Cproducts.ts%22%2C%5B%5B%2240f4476cdcd99ca84ff537ee929d20a1225c26f11d%22%2C%22deleteProduct%22%5D%2C%5B%2260000da78a6e8b95558edccefcf3368410eb090bee%22%2C%22toggleProductAvailability%22%5D%2C%5B%2260ca3893e9dd64d0555eed0d8adfffeb05a6739de9%22%2C%22addProduct%22%5D%2C%5B%22703256164bb75e5ca2c85401aec61994f01b4764e7%22%2C%22updateProduct%22%5D%5D%5D%5D&__client_imported__=true!",
-          "async": false
-        },
-        "app/admin/products/new/page": {
-          "moduleId": "(action-browser)/../node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5CRasmus%5C%5CDocuments%5C%5Cprojects%5C%5CBooky%5C%5CBooky.Frontend%5C%5Capp%5C%5Cadmin%5C%5C_actions%5C%5Cproducts.ts%22%2C%5B%5B%2240f4476cdcd99ca84ff537ee929d20a1225c26f11d%22%2C%22deleteProduct%22%5D%2C%5B%2260000da78a6e8b95558edccefcf3368410eb090bee%22%2C%22toggleProductAvailability%22%5D%2C%5B%2260ca3893e9dd64d0555eed0d8adfffeb05a6739de9%22%2C%22addProduct%22%5D%2C%5B%22703256164bb75e5ca2c85401aec61994f01b4764e7%22%2C%22updateProduct%22%5D%5D%5D%5D&__client_imported__=true!",
-          "async": false
-        }
-      },
-      "layer": {
-        "app/admin/products/page": "action-browser",
-        "app/admin/products/new/page": "action-browser"
-      }
-    },
-    "60000da78a6e8b95558edccefcf3368410eb090bee": {
-      "workers": {
-        "app/admin/products/page": {
-          "moduleId": "(action-browser)/../node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5CRasmus%5C%5CDocuments%5C%5Cprojects%5C%5CBooky%5C%5CBooky.Frontend%5C%5Capp%5C%5Cadmin%5C%5C_actions%5C%5Cproducts.ts%22%2C%5B%5B%2240f4476cdcd99ca84ff537ee929d20a1225c26f11d%22%2C%22deleteProduct%22%5D%2C%5B%2260000da78a6e8b95558edccefcf3368410eb090bee%22%2C%22toggleProductAvailability%22%5D%2C%5B%2260ca3893e9dd64d0555eed0d8adfffeb05a6739de9%22%2C%22addProduct%22%5D%2C%5B%22703256164bb75e5ca2c85401aec61994f01b4764e7%22%2C%22updateProduct%22%5D%5D%5D%5D&__client_imported__=true!",
-          "async": false
-        },
-        "app/admin/products/new/page": {
-          "moduleId": "(action-browser)/../node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5CRasmus%5C%5CDocuments%5C%5Cprojects%5C%5CBooky%5C%5CBooky.Frontend%5C%5Capp%5C%5Cadmin%5C%5C_actions%5C%5Cproducts.ts%22%2C%5B%5B%2240f4476cdcd99ca84ff537ee929d20a1225c26f11d%22%2C%22deleteProduct%22%5D%2C%5B%2260000da78a6e8b95558edccefcf3368410eb090bee%22%2C%22toggleProductAvailability%22%5D%2C%5B%2260ca3893e9dd64d0555eed0d8adfffeb05a6739de9%22%2C%22addProduct%22%5D%2C%5B%22703256164bb75e5ca2c85401aec61994f01b4764e7%22%2C%22updateProduct%22%5D%5D%5D%5D&__client_imported__=true!",
-          "async": false
-        }
-      },
-      "layer": {
-        "app/admin/products/page": "action-browser",
-        "app/admin/products/new/page": "action-browser"
-      }
-    },
-    "60ca3893e9dd64d0555eed0d8adfffeb05a6739de9": {
-      "workers": {
-        "app/admin/products/page": {
-          "moduleId": "(action-browser)/../node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5CRasmus%5C%5CDocuments%5C%5Cprojects%5C%5CBooky%5C%5CBooky.Frontend%5C%5Capp%5C%5Cadmin%5C%5C_actions%5C%5Cproducts.ts%22%2C%5B%5B%2240f4476cdcd99ca84ff537ee929d20a1225c26f11d%22%2C%22deleteProduct%22%5D%2C%5B%2260000da78a6e8b95558edccefcf3368410eb090bee%22%2C%22toggleProductAvailability%22%5D%2C%5B%2260ca3893e9dd64d0555eed0d8adfffeb05a6739de9%22%2C%22addProduct%22%5D%2C%5B%22703256164bb75e5ca2c85401aec61994f01b4764e7%22%2C%22updateProduct%22%5D%5D%5D%5D&__client_imported__=true!",
-          "async": false
-        },
-        "app/admin/products/new/page": {
-          "moduleId": "(action-browser)/../node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5CRasmus%5C%5CDocuments%5C%5Cprojects%5C%5CBooky%5C%5CBooky.Frontend%5C%5Capp%5C%5Cadmin%5C%5C_actions%5C%5Cproducts.ts%22%2C%5B%5B%2240f4476cdcd99ca84ff537ee929d20a1225c26f11d%22%2C%22deleteProduct%22%5D%2C%5B%2260000da78a6e8b95558edccefcf3368410eb090bee%22%2C%22toggleProductAvailability%22%5D%2C%5B%2260ca3893e9dd64d0555eed0d8adfffeb05a6739de9%22%2C%22addProduct%22%5D%2C%5B%22703256164bb75e5ca2c85401aec61994f01b4764e7%22%2C%22updateProduct%22%5D%5D%5D%5D&__client_imported__=true!",
-          "async": false
-        }
-      },
-      "layer": {
-        "app/admin/products/page": "action-browser",
-        "app/admin/products/new/page": "action-browser"
-      }
-    },
-    "703256164bb75e5ca2c85401aec61994f01b4764e7": {
-      "workers": {
-        "app/admin/products/page": {
-          "moduleId": "(action-browser)/../node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5CRasmus%5C%5CDocuments%5C%5Cprojects%5C%5CBooky%5C%5CBooky.Frontend%5C%5Capp%5C%5Cadmin%5C%5C_actions%5C%5Cproducts.ts%22%2C%5B%5B%2240f4476cdcd99ca84ff537ee929d20a1225c26f11d%22%2C%22deleteProduct%22%5D%2C%5B%2260000da78a6e8b95558edccefcf3368410eb090bee%22%2C%22toggleProductAvailability%22%5D%2C%5B%2260ca3893e9dd64d0555eed0d8adfffeb05a6739de9%22%2C%22addProduct%22%5D%2C%5B%22703256164bb75e5ca2c85401aec61994f01b4764e7%22%2C%22updateProduct%22%5D%5D%5D%5D&__client_imported__=true!",
-          "async": false
-        },
-        "app/admin/products/new/page": {
-          "moduleId": "(action-browser)/../node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5CRasmus%5C%5CDocuments%5C%5Cprojects%5C%5CBooky%5C%5CBooky.Frontend%5C%5Capp%5C%5Cadmin%5C%5C_actions%5C%5Cproducts.ts%22%2C%5B%5B%2240f4476cdcd99ca84ff537ee929d20a1225c26f11d%22%2C%22deleteProduct%22%5D%2C%5B%2260000da78a6e8b95558edccefcf3368410eb090bee%22%2C%22toggleProductAvailability%22%5D%2C%5B%2260ca3893e9dd64d0555eed0d8adfffeb05a6739de9%22%2C%22addProduct%22%5D%2C%5B%22703256164bb75e5ca2c85401aec61994f01b4764e7%22%2C%22updateProduct%22%5D%5D%5D%5D&__client_imported__=true!",
-          "async": false
-        }
-      },
-      "layer": {
-        "app/admin/products/page": "action-browser",
-        "app/admin/products/new/page": "action-browser"
       }
     }
   },

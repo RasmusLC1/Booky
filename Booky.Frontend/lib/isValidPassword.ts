@@ -16,6 +16,5 @@ async function hashpassword(password: string) {
     for (let i = 0; i < uint8Array.byteLength; i++) {
         binaryString += String.fromCharCode(uint8Array[i]);
     }
-    console.log(btoa(binaryString))
     return btoa(binaryString);
 }
