@@ -2,6 +2,7 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
@@ -10,29 +11,33 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Booky.Api.Migrations;
 
 [DbContext(typeof(AppDbContext))]
-[Migration("20261219085903_AddEmployees")]
-partial class _20261219085903_AddEmployees
+[Migration("20261226182322_InitSqlServer")]
+partial class _20261226182322_InitSqlServer
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
-        modelBuilder.HasAnnotation("ProductVersion", "11.0.0");
+        modelBuilder
+            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("Relational:MaxIdentifierLength", 128);
+
+        SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
         modelBuilder.Entity("DownloadVerification", b =>
             {
                 b.Property<string>("Id")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.Property<DateTime>("CreatedAt")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("datetime2");
 
                 b.Property<DateTime>("ExpiresAt")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("datetime2");
 
                 b.Property<string>("ProductId")
                     .IsRequired()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.HasKey("Id");
 
@@ -44,29 +49,32 @@ partial class _20261219085903_AddEmployees
         modelBuilder.Entity("Employee", b =>
             {
                 b.Property<string>("Id")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.Property<DateTime>("CreatedAt")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("datetime2");
 
                 b.Property<string>("Email")
                     .IsRequired()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
+
+                b.Property<bool>("MustChangePassword")
+                    .HasColumnType("bit");
 
                 b.Property<string>("Name")
                     .IsRequired()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("Password")
                     .IsRequired()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("Role")
                     .IsRequired()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<DateTime>("UpdatedAt")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("datetime2");
 
                 b.HasKey("Id");
 
@@ -79,26 +87,33 @@ partial class _20261219085903_AddEmployees
         modelBuilder.Entity("Order", b =>
             {
                 b.Property<string>("Id")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.Property<DateTime>("CreatedAt")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("PaymentId")
+                    .HasColumnType("nvarchar(450)");
 
                 b.Property<int>("PriceInCents")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
 
                 b.Property<string>("ProductId")
                     .IsRequired()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.Property<DateTime>("UpdatedAt")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("datetime2");
 
                 b.Property<string>("UserId")
                     .IsRequired()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.HasKey("Id");
+
+                b.HasIndex("PaymentId")
+                    .IsUnique()
+                    .HasFilter("[PaymentId] IS NOT NULL");
 
                 b.HasIndex("ProductId");
 
@@ -110,18 +125,18 @@ partial class _20261219085903_AddEmployees
         modelBuilder.Entity("PasswordReset", b =>
             {
                 b.Property<string>("Id")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.Property<DateTime>("ExpiresAt")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("datetime2");
 
                 b.Property<string>("Token")
                     .IsRequired()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.Property<string>("UserId")
                     .IsRequired()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.HasKey("Id");
 
@@ -136,46 +151,46 @@ partial class _20261219085903_AddEmployees
         modelBuilder.Entity("Product", b =>
             {
                 b.Property<string>("Id")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.Property<string>("Author")
                     .IsRequired()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("Category")
                     .IsRequired()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<DateTime>("CreatedAt")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("datetime2");
 
                 b.Property<string>("Description")
                     .IsRequired()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("FilePath")
                     .IsRequired()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("ImagePath")
                     .IsRequired()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<bool>("IsAvailableForPurchase")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("bit");
 
                 b.Property<int>("Length")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
 
                 b.Property<string>("Name")
                     .IsRequired()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<int>("PriceInCents")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
 
                 b.Property<DateTime>("UpdatedAt")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("datetime2");
 
                 b.HasKey("Id");
 
@@ -185,30 +200,30 @@ partial class _20261219085903_AddEmployees
         modelBuilder.Entity("Review", b =>
             {
                 b.Property<string>("Id")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.Property<DateTime>("CreatedAt")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("datetime2");
 
                 b.Property<string>("Headline")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("ProductId")
                     .IsRequired()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.Property<int>("Rating")
-                    .HasColumnType("INTEGER");
+                    .HasColumnType("int");
 
                 b.Property<string>("Text")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<DateTime>("UpdatedAt")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("datetime2");
 
                 b.Property<string>("UserId")
                     .IsRequired()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.HasKey("Id");
 
@@ -222,25 +237,25 @@ partial class _20261219085903_AddEmployees
         modelBuilder.Entity("User", b =>
             {
                 b.Property<string>("Id")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.Property<DateTime>("CreatedAt")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("datetime2");
 
                 b.Property<string>("Email")
                     .IsRequired()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.Property<string>("Password")
                     .IsRequired()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<DateTime>("UpdatedAt")
-                    .HasColumnType("TEXT");
+                    .HasColumnType("datetime2");
 
                 b.Property<string>("Username")
                     .IsRequired()
-                    .HasColumnType("TEXT");
+                    .HasColumnType("nvarchar(450)");
 
                 b.HasKey("Id");
 
