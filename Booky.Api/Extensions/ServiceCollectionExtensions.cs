@@ -12,8 +12,8 @@ public static class ServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("Default") ?? "Data Source=booky.db";
-        services.AddDbContext<AppDbContext>(options => options.UseSqlite(connectionString));
+        var connectionString = configuration.GetConnectionString("Default") ?? throw new InvalidOperationException("ConnectionStrings:Default");
+        services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
         return services;
     }
 

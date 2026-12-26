@@ -1,7 +1,12 @@
+using System.Data.Common;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 
 public class ApiFactory : WebApplicationFactory<Program>
@@ -18,6 +23,20 @@ public class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("InternalApiKey", Key);
         builder.UseSetting("Jwt:Key", "test-signing-key-of-at-least-32-characters");
         builder.UseSetting("ConnectionStrings:Default", _db);
+
+        // For Tests
+        builder.ConfigureTestServices(services =>
+        {
+            // Remove the API's SQL Server setup
+            services.RemoveAll<DbContextOptions<AppDbContext>>();
+            services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
+            
+            // Use the in-memory SQLite database instead
+            services.AddDbContext<AppDbContext>(options =>
+                options.UseSqlite(_db)
+            );
+            
+        });
 
         lock (_schemaLock)
         {
