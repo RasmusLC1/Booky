@@ -10,8 +10,16 @@ public sealed class WarehouseAuthController(
     [HttpPost("login")]
     public async Task<ActionResult<EmployeeLoginResponse>> Login(
         EmployeeLoginRequest request,
+        LoginRateLimiter loginRateLimiter,
         CancellationToken ct)
     {
+        if (!loginRateLimiter.TryAttempt(request.Email))
+        {
+            return StatusCode(StatusCodes.Status429TooManyRequests, new EmployeeLoginResponse(
+                Success: false,
+                Error: "Too many login attempts. Try again in a few minutes."));
+        }
+
         var result = await employees.VerifyLoginAsync(request.Email, request.Password);
         if (!result.Success)
         {

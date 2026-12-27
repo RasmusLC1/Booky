@@ -12,8 +12,11 @@ public static class ServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("Default") ?? "Data Source=booky.db";
-        services.AddDbContext<AppDbContext>(options => options.UseSqlite(connectionString));
+        var connectionString = configuration.GetConnectionString("Default") ?? throw new InvalidOperationException("ConnectionStrings:Default is missing");
+        services.AddDbContext<AppDbContext>(options => options.UseSqlServer(
+            connectionString,
+            sql => sql.EnableRetryOnFailure()));
+            
         return services;
     }
 
@@ -28,6 +31,7 @@ public static class ServiceCollectionExtensions
 
         services.AddSingleton<ValidateFrontend>();
         services.AddSingleton<CredentialService>();
+        services.AddSingleton<LoginRateLimiter>();
         services.AddScoped<EmployeeService>();
 
         return services;

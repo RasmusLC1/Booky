@@ -61,13 +61,11 @@ public class PasswordResetService(AppDbContext db)
 
         var hashedPassword = BCrypt.Net.BCrypt.HashPassword(newPassword, 12);
 
-        await using var tx = await db.Database.BeginTransactionAsync(cancellationToken);
 
         user.Password = hashedPassword;
         db.PasswordResets.Remove(resetRecord);
 
         await db.SaveChangesAsync(cancellationToken);
-        await tx.CommitAsync(cancellationToken);
 
         return new(true);
     }

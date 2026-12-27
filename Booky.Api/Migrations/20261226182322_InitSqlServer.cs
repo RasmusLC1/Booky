@@ -6,27 +6,45 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Booky.Api.Migrations;
 
 /// <inheritdoc />
-public partial class _20261118170154_Init : Migration
+public partial class _20261226182322_InitSqlServer : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.CreateTable(
+            name: "Employees",
+            columns: table => new
+            {
+                Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                Email = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                Password = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                Role = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                MustChangePassword = table.Column<bool>(type: "bit", nullable: false),
+                CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_Employees", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
             name: "Products",
             columns: table => new
             {
-                Id = table.Column<string>(type: "TEXT", nullable: false),
-                Name = table.Column<string>(type: "TEXT", nullable: false),
-                Author = table.Column<string>(type: "TEXT", nullable: false),
-                PriceInCents = table.Column<int>(type: "INTEGER", nullable: false),
-                FilePath = table.Column<string>(type: "TEXT", nullable: false),
-                ImagePath = table.Column<string>(type: "TEXT", nullable: false),
-                Description = table.Column<string>(type: "TEXT", nullable: false),
-                Category = table.Column<string>(type: "TEXT", nullable: false),
-                Length = table.Column<int>(type: "INTEGER", nullable: false),
-                IsAvailableForPurchase = table.Column<bool>(type: "INTEGER", nullable: false),
-                CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false),
-                UpdatedAt = table.Column<DateTime>(type: "TEXT", nullable: false)
+                Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                Author = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                PriceInCents = table.Column<int>(type: "int", nullable: false),
+                FilePath = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                ImagePath = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                Description = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                Category = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                Length = table.Column<int>(type: "int", nullable: false),
+                IsAvailableForPurchase = table.Column<bool>(type: "bit", nullable: false),
+                CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
             },
             constraints: table =>
             {
@@ -37,12 +55,12 @@ public partial class _20261118170154_Init : Migration
             name: "Users",
             columns: table => new
             {
-                Id = table.Column<string>(type: "TEXT", nullable: false),
-                Email = table.Column<string>(type: "TEXT", nullable: false),
-                Username = table.Column<string>(type: "TEXT", nullable: false),
-                Password = table.Column<string>(type: "TEXT", nullable: false),
-                CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false),
-                UpdatedAt = table.Column<DateTime>(type: "TEXT", nullable: false)
+                Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                Email = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                Username = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                Password = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
             },
             constraints: table =>
             {
@@ -53,10 +71,10 @@ public partial class _20261118170154_Init : Migration
             name: "DownloadVerifications",
             columns: table => new
             {
-                Id = table.Column<string>(type: "TEXT", nullable: false),
-                ExpiresAt = table.Column<DateTime>(type: "TEXT", nullable: false),
-                CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false),
-                ProductId = table.Column<string>(type: "TEXT", nullable: false)
+                Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                ExpiresAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                ProductId = table.Column<string>(type: "nvarchar(450)", nullable: false)
             },
             constraints: table =>
             {
@@ -73,12 +91,13 @@ public partial class _20261118170154_Init : Migration
             name: "Orders",
             columns: table => new
             {
-                Id = table.Column<string>(type: "TEXT", nullable: false),
-                PriceInCents = table.Column<int>(type: "INTEGER", nullable: false),
-                CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false),
-                UpdatedAt = table.Column<DateTime>(type: "TEXT", nullable: false),
-                UserId = table.Column<string>(type: "TEXT", nullable: false),
-                ProductId = table.Column<string>(type: "TEXT", nullable: false)
+                Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                PriceInCents = table.Column<int>(type: "int", nullable: false),
+                CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                PaymentId = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                UserId = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                ProductId = table.Column<string>(type: "nvarchar(450)", nullable: false)
             },
             constraints: table =>
             {
@@ -101,10 +120,10 @@ public partial class _20261118170154_Init : Migration
             name: "PasswordResets",
             columns: table => new
             {
-                Id = table.Column<string>(type: "TEXT", nullable: false),
-                UserId = table.Column<string>(type: "TEXT", nullable: false),
-                Token = table.Column<string>(type: "TEXT", nullable: false),
-                ExpiresAt = table.Column<DateTime>(type: "TEXT", nullable: false)
+                Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                UserId = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                Token = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                ExpiresAt = table.Column<DateTime>(type: "datetime2", nullable: false)
             },
             constraints: table =>
             {
@@ -121,14 +140,14 @@ public partial class _20261118170154_Init : Migration
             name: "Reviews",
             columns: table => new
             {
-                Id = table.Column<string>(type: "TEXT", nullable: false),
-                ProductId = table.Column<string>(type: "TEXT", nullable: false),
-                UserId = table.Column<string>(type: "TEXT", nullable: false),
-                Headline = table.Column<string>(type: "TEXT", nullable: true),
-                Text = table.Column<string>(type: "TEXT", nullable: true),
-                Rating = table.Column<int>(type: "INTEGER", nullable: false),
-                CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false),
-                UpdatedAt = table.Column<DateTime>(type: "TEXT", nullable: false)
+                Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                ProductId = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                UserId = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                Headline = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                Text = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                Rating = table.Column<int>(type: "int", nullable: false),
+                CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
             },
             constraints: table =>
             {
@@ -151,6 +170,19 @@ public partial class _20261118170154_Init : Migration
             name: "IX_DownloadVerifications_ProductId",
             table: "DownloadVerifications",
             column: "ProductId");
+
+        migrationBuilder.CreateIndex(
+            name: "IX_Employees_Email",
+            table: "Employees",
+            column: "Email",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_Orders_PaymentId",
+            table: "Orders",
+            column: "PaymentId",
+            unique: true,
+            filter: "[PaymentId] IS NOT NULL");
 
         migrationBuilder.CreateIndex(
             name: "IX_Orders_ProductId",
@@ -201,6 +233,9 @@ public partial class _20261118170154_Init : Migration
     {
         migrationBuilder.DropTable(
             name: "DownloadVerifications");
+
+        migrationBuilder.DropTable(
+            name: "Employees");
 
         migrationBuilder.DropTable(
             name: "Orders");

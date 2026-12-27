@@ -78,7 +78,6 @@ public class OrderService(AppDbContext db, ILogger<OrderService> logger)
         if (user is null)
             return (null, "User does not exist. Please create an account.", 404);
 
-        await using var tx = await db.Database.BeginTransactionAsync(ct);
 
         var order = new Order
         {
@@ -101,11 +100,9 @@ public class OrderService(AppDbContext db, ILogger<OrderService> logger)
         try
         {
             await db.SaveChangesAsync(ct);
-            await tx.CommitAsync(ct);
         }
         catch (DbUpdateException) // two deliveries racing; the unique index catches it
         {
-            await tx.RollbackAsync(ct);
             db.ChangeTracker.Clear();
 
             if (await FindFulfilledAsync(req.PaymentId, ct) is { } winner)

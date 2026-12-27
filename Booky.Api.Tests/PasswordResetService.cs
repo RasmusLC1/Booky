@@ -181,10 +181,19 @@ public class PasswordResetServiceTests
         });
         await db.Context.SaveChangesAsync();
 
-        // Temporarily suspend FK checks in SQLite so the User row can be removed while leaving the reset row behind
-        await db.Context.Database.ExecuteSqlRawAsync("PRAGMA foreign_keys = OFF;");
+        var isSqlServer = db.Context.Database.IsSqlServer();
+
+        // Validate SQL server vs SQLite as they differ in syntax
+        await db.Context.Database.ExecuteSqlRawAsync(isSqlServer
+            ? "ALTER TABLE PasswordResets NOCHECK CONSTRAINT ALL;"
+            : "PRAGMA foreign_keys = OFF;");
+
         await db.Context.Users.Where(u => u.Id == user.Id).ExecuteDeleteAsync();
-        await db.Context.Database.ExecuteSqlRawAsync("PRAGMA foreign_keys = ON;");
+
+        if (!isSqlServer) 
+        {
+            await db.Context.Database.ExecuteSqlRawAsync("PRAGMA foreign_keys = ON;");            
+        }
 
         var sut = new PasswordResetService(db.Context);
         var result = await sut.ResetPasswordAsync("orphan-token", "new-password");
