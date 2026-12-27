@@ -10,12 +10,12 @@ This is a portfolio project, not a real shop. Payments run in Stripe test mode, 
 
 ```
 Customer → Next.js shop      ── service key ──┐
-                                              ├→ ASP.NET Core API → SQLite
+                                              ├→ ASP.NET Core API → SQL Server
 Employee → Blazor warehouse  ── JWT ──────────┘
 ```
 
 - **Booky.Api** owns the data and business rules: orders, users, employees, products, reviews, password resets and downloads.
-- **Booky.Frontend** is the customer shop and the `/admin` area. It handles login sessions with NextAuth, then calls the API from the server with a shared service key and the user's email. The API is not meant to be reachable from the public internet.
+- **Booky.Frontend** is the customer shop and the `/admin` area. It handles login sessions with NextAuth, then calls the API from the server with a shared service key and the user's email. The API rejects shop requests without that key.
 - **Booky.Warehouse** is the staff app. Employees log in through the API and get a JWT containing their role, which decides what they can do.
 - **Booky.Contracts** holds the request and response types shared by the API and the warehouse app.
 
@@ -23,14 +23,14 @@ Employee → Blazor warehouse  ── JWT ──────────┘
 
 | Area | What I used |
 |---|---|
-| Backend | C#, .NET 11, ASP.NET Core Web API, Entity Framework Core, SQLite |
+| Backend | C#, .NET 11, ASP.NET Core Web API, Entity Framework Core, SQL Server |
 | Shop frontend | TypeScript, React 18, Next.js 15, Tailwind CSS |
 | Warehouse app | Blazor (interactive server) |
 | Auth | NextAuth (credentials, Google, GitHub), JWT for employees, bcrypt password hashing |
 | Payments and email | Stripe (test mode), Resend |
 | File storage | EdgeStore |
-| Validation and protection | Zod, Upstash rate limiting |
-| Tests | xUnit |
+| Validation and protection | Zod, Upstash rate limiting (shop), .NET rate limiting (employee login) |
+| Tests | xUnit, run on SQL Server in GitHub Actions |
 
 ## What it does
 
@@ -49,6 +49,7 @@ Employee → Blazor warehouse  ── JWT ──────────┘
 - **Products:** search by name, edit and create.
 - **Employees:** Admin and HR can create accounts. Only an Admin can create another Admin.
 - **Password resets:** Admin and IT can issue a temporary password, which the employee must change at the next login.
+- **Login limit:** each account gets 5 login attempts per 5 minutes.
 
 ## Running it locally
 
@@ -59,6 +60,7 @@ Employee → Blazor warehouse  ── JWT ──────────┘
 | .NET SDK 11 | `dotnet --version` | |
 | Node.js 20 or newer | `node -v` | |
 | EF Core CLI | `dotnet ef --version` | Install with `dotnet tool install --global dotnet-ef` |
+| SQL Server LocalDB | `sqllocaldb info` | Windows only. Run the [SQL Server Express](https://www.microsoft.com/sql-server/sql-server-downloads) installer, then choose **Download Media** and **LocalDB**. |
 | Stripe CLI | `stripe --version` | `npm run dev` uses it to forward webhooks. Run `stripe login` once. |
 
 The shop also needs free accounts for Stripe (test mode), Resend and EdgeStore. Google and GitHub login are optional.
@@ -75,7 +77,13 @@ dotnet run
 
 - `InternalApiKey` is the service key the shop must send with every request.
 - `Jwt:Key` signs employee logins. The API won't start without it.
-- `dotnet ef database update` applies the migrations to `booky.db` in the `Booky.Api` folder.
+- `dotnet ef database update` creates a `Booky` database in LocalDB and applies the migrations.
+
+The connection string is in `appsettings.Development.json`. To use another SQL Server, override it:
+
+```sh
+dotnet user-secrets set "ConnectionStrings:Default" "Server=...;Database=Booky;..."
+```
 
 The API runs at http://localhost:5042. To check it:
 
@@ -168,18 +176,13 @@ dotnet run
 
 It runs at http://localhost:5118 and finds the API through `Api:BaseUrl` in `appsettings.Development.json`.
 
-**First employee.** Only a logged-in Admin or HR employee can create employees, so the first one has to be added to the database by hand. Create a bcrypt hash from the `Booky.Frontend` folder, after `npm install`:
+**First employee.** Only a logged-in Admin or HR employee can create employees, so create the first admin from the `Booky.Api` folder:
 
 ```sh
-node -e "console.log(require('bcrypt').hashSync('your-password', 12))"
+dotnet run -- create-admin admin@example.com
 ```
 
-Then run this against `Booky.Api/booky.db`, for example in DB Browser for SQLite. The email must be lowercase:
-
-```sql
-INSERT INTO Employees (Id, Email, Password, Name, Role, MustChangePassword, CreatedAt, UpdatedAt)
-VALUES ('first-admin', 'admin@example.com', '<bcrypt hash>', 'Admin', 'Admin', 0, datetime('now'), datetime('now'));
-```
+It prints a temporary password, which must be changed at the first login.
 
 ## Tests
 
@@ -187,7 +190,14 @@ VALUES ('first-admin', 'admin@example.com', '<bcrypt hash>', 'Admin', 'Admin', 0
 dotnet test Booky.Api.Tests
 ```
 
-They run against in-memory SQLite, so they need no setup. GitHub Actions runs them on every push and also builds both web apps.
+By default they use an in-memory SQLite database, so they need no setup. GitHub Actions runs them on SQL Server on every push, including the migrations, and also builds both web apps.
+
+To run them on SQL Server yourself, set `BOOKY_TEST_SQLSERVER` to a connection string without a database name. The tests create their own temporary databases and delete them afterwards. In PowerShell:
+
+```powershell
+$env:BOOKY_TEST_SQLSERVER = "Server=(localdb)\MSSQLLocalDB;Trusted_Connection=True"
+dotnet test Booky.Api.Tests
+```
 
 ## Other commands
 
@@ -198,16 +208,19 @@ They run against in-memory SQLite, so they need no setup. GitHub Actions runs th
 | `npm run lint` | `Booky.Frontend` | Check for lint errors |
 | `npm run email` | `Booky.Frontend` | Preview the email templates on port 3001 |
 | `dotnet ef migrations add <Name>` | `Booky.Api` | Create a migration after changing the entities |
-| `dotnet ef database update` | `Booky.Api` | Apply migrations to `booky.db` |
+| `dotnet ef database update` | `Booky.Api` | Apply migrations to the database |
+| `dotnet run -- create-admin <email>` | `Booky.Api` | Create an admin employee |
 
 ## Troubleshooting
 
 | Symptom | Likely cause |
 |---|---|
 | The API stops with "Jwt:Key is missing" | The secret isn't set. Check with `dotnet user-secrets list` in `Booky.Api`. |
+| The API stops with "ConnectionStrings:Default is missing" | Only development has a default. Elsewhere, set the environment variable `ConnectionStrings__Default`. |
+| LocalDB won't start, and its log mentions "misaligned log IOs" | The SSD reports sectors larger than 4 KB, which SQL Server doesn't support. See [Microsoft's fix](https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/database-file-operations/troubleshoot-os-4kb-disk-sector-size). |
 | Every shop request returns 401 | `InternalApiKey` and `INTERNAL_API_KEY` differ, or one isn't set. |
 | "Internal Server Error" from the shop's API routes | The API isn't running, or `API_URL` has the wrong port. |
-| "User not found" when ordering | The logged-in email doesn't exist in `booky.db`. Sign up again. |
+| "User not found" when ordering | The logged-in email doesn't exist in the database. Sign up again. |
 | Admin login always fails | `ADMIN_HASHED_PASSWORD` must be the SHA-512 hash from step 2, not a bcrypt hash. |
 | `dotnet ef` says the build failed | Run `dotnet build` to see the compiler errors. |
 
