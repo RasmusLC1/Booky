@@ -31,6 +31,7 @@ public static class ServiceCollectionExtensions
 
         services.AddSingleton<ValidateFrontend>();
         services.AddSingleton<CredentialService>();
+        services.AddSingleton<LoginRateLimiter>();
         services.AddScoped<EmployeeService>();
 
         return services;

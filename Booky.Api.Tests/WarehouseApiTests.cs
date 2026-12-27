@@ -88,4 +88,23 @@ public class WarehouseApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var res = await client.PostAsync($"/api/warehouse/employees/{id}/must-reset-password", null);
         Assert.Equal(expected, res.StatusCode);
     }
+
+    [Fact]
+    public async Task Login_TooManyAttempts_IsBlocked()
+    {
+        var (_, email) = await SeedEmployeeAsync(EmployeeRoles.Sales);
+        var client = factory.CreateClient();
+
+        for (int i = 0; i < 5; i++)
+        {
+            var wrong = await client.PostAsJsonAsync("/api/warehouse/auth/login",
+                new EmployeeLoginRequest(email, "wrong"));
+            Assert.Equal(HttpStatusCode.Unauthorized, wrong.StatusCode);
+        }
+
+        // Even the correct password is blocked now
+        var blocked = await client.PostAsJsonAsync("/api/warehouse/auth/login",
+            new EmployeeLoginRequest(email, Password));
+        Assert.Equal(HttpStatusCode.TooManyRequests, blocked.StatusCode);
+    }
 }
