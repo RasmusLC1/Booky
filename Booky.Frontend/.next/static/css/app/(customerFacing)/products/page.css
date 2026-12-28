@@ -39,6 +39,44 @@
   margin-bottom: -60px;
   margin-left: 20px;
 }
+/*!********************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ../node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[13].oneOf[10].use[2]!../node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[13].oneOf[10].use[3]!./components/getProductReviews.css ***!
+  \********************************************************************************************************************************************************************************************************************************************************************************/
+/* Ensure the rating container is centered */
+.rating {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: center;
+    gap: 5px;
+  }
+  
+  /* Hide radio buttons */
+  .rating input {
+    display: none;
+  }
+  
+  /* Style the stars */
+  .rating label {
+    cursor: pointer;
+    color: #ccc;
+    font-size: 30px;
+    transition: color 0.3s;
+  }
+  
+  .rating label:before {
+    content: '\2605'; /* Unicode star */
+  }
+  
+  /* Highlight selected stars */
+  .rating label.selected{
+    color: gold;
+  }
+  
+  /* Ensure that the selected state persists */
+  .rating input:checked ~ label {
+    color: gold;
+  }
+  
 /*!**************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** css ../node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[13].oneOf[10].use[2]!../node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[13].oneOf[10].use[3]!./components/productCard.css ***!
   \**************************************************************************************************************************************************************************************************************************************************************************/
@@ -199,43 +237,5 @@
   
   .button-wrapper button:hover {
     background-color: green;
-  }
-  
-/*!********************************************************************************************************************************************************************************************************************************************************************************!*\
-  !*** css ../node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[13].oneOf[10].use[2]!../node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[13].oneOf[10].use[3]!./components/getProductReviews.css ***!
-  \********************************************************************************************************************************************************************************************************************************************************************************/
-/* Ensure the rating container is centered */
-.rating {
-    display: flex;
-    flex-direction: row-reverse;
-    justify-content: center;
-    gap: 5px;
-  }
-  
-  /* Hide radio buttons */
-  .rating input {
-    display: none;
-  }
-  
-  /* Style the stars */
-  .rating label {
-    cursor: pointer;
-    color: #ccc;
-    font-size: 30px;
-    transition: color 0.3s;
-  }
-  
-  .rating label:before {
-    content: '\2605'; /* Unicode star */
-  }
-  
-  /* Highlight selected stars */
-  .rating label.selected{
-    color: gold;
-  }
-  
-  /* Ensure that the selected state persists */
-  .rating input:checked ~ label {
-    color: gold;
   }
   

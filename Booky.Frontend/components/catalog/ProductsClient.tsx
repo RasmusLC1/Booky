@@ -5,7 +5,7 @@ import ProductsSearch from "./SearchBar";
 import Filter from "./Filter";
 import { Button } from "@/components/ui/button";
 import { emailOrderHistory } from "@/actions/orders";
-import { ProductCard } from "@/components/ProductCard";
+import { ProductCard } from "@/components/ui/ProductCard";
 import type { Product } from "@/lib/products";
 import "./productClient.css";
 

@@ -11,18 +11,22 @@ import "../productCard.css";
 type ProductCardProps = {
   id: string;
   name: string;
+  author?: string;
   description: string;
   priceInCents: number;
   imagePath: string;
+  downloadVerificationId?: string;
 };
 
 // Actual card layout for products
 export function ProductCard({
   id,
   name,
+  author,
   description,
   priceInCents,
   imagePath,
+  downloadVerificationId,
 }: ProductCardProps) {
   async function handleCreateOrder() {
     const response = await CreateOrder(id);
@@ -40,6 +44,7 @@ export function ProductCard({
       </div>
       <div className="card-header">
         <h2 className="card-title">{name}</h2>
+          {author && <p className="card-description">{author}</p>}
         <GetProductReviews productid={id} />
         <p className="card-description">{formatCurrency(priceInCents / 100)}</p>
       </div>
@@ -47,12 +52,18 @@ export function ProductCard({
         <p className="line-clamp-4">{description}</p>
       </div>
       <div className="card-footer">
-        <div className="card-footer buttons-row">
-          <Button onClick={handleCreateOrder}>DEMO Add Order</Button>
+        {downloadVerificationId ? (
           <Button asChild size="lg" className="button-full-width">
-            <Link href={`/products/${id}/purchase`}>Purchase</Link>
+            <Link href={`/products/download/${downloadVerificationId}`}>Download</Link>
           </Button>
-        </div>
+        ) : (
+          <div className="card-footer buttons-row">
+            <Button onClick={handleCreateOrder}>DEMO Add Order</Button>
+            <Button asChild size="lg" className="button-full-width">
+              <Link href={`/products/${id}/purchase`}>Purchase</Link>
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );

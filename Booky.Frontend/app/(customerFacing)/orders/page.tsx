@@ -1,7 +1,7 @@
 import React, { Suspense } from "react";
 import { getServerSession, Session } from "next-auth";
 import { redirect } from "next/navigation";
-import { ProductCardSkeleton } from "../../../components/ProductCard";
+import { ProductCardSkeleton } from "../../../components/ui/ProductCard";
 import ProductsClient from "../../../components/catalog/ProductsClient";
 import { fetchMyOrders } from "../../../lib/products";
 
