@@ -13,7 +13,10 @@ public class OrdersController(OrderService orders, IConfiguration config) : Cont
         var email = Request.Headers["X-User-Email"].ToString();
 
         if (key != config["InternalApiKey"] || string.IsNullOrEmpty(email))
+        {
             return Unauthorized(new { error = "Not logged in" });
+        }
+
 
         var result = await orders.CreateOrderAsync(email, request.ProductId);
 
