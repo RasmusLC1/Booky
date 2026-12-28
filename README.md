@@ -2,7 +2,7 @@
 
 An online bookstore I built to learn how a real shop fits together: accounts, payments, emails, downloads, an admin area and an internal tool for staff. It started as a Next.js app with a Node/Prisma backend. I have since moved the backend to a custom **ASP.NET Core Web API** and added a **Blazor** warehouse app for employees.
 
-**Live demo:** [booky-mu.vercel.app](https://booky-mu.vercel.app) *(currently down: the frontend is on Vercel, but the API still needs a public host)*
+**Live demo:** [booky-mu.vercel.app](https://booky-mu.vercel.app) *(currently down: the API now runs on Azure, but the shop on Vercel isn't connected to it yet)*
 
 This is a portfolio project, not a real shop. Payments run in Stripe test mode, and the "DEMO Add Order" button adds a book to your account without paying.
 
@@ -13,6 +13,8 @@ Customer → Next.js shop      ── service key ──┐
                                               ├→ ASP.NET Core API → SQL Server
 Employee → Blazor warehouse  ── JWT ──────────┘
 ```
+
+The API runs on Azure App Service with an Azure SQL database. See [Deployment](#deployment).
 
 - **Booky.Api** owns the data and business rules: orders, users, employees, products, reviews, password resets and downloads.
 - **Booky.Frontend** is the customer shop and the `/admin` area. It handles login sessions with NextAuth, then calls the API from the server with a shared service key and the user's email. The API rejects shop requests without that key.
@@ -29,8 +31,10 @@ Employee → Blazor warehouse  ── JWT ──────────┘
 | Auth | NextAuth (credentials, Google, GitHub), JWT for employees, bcrypt password hashing |
 | Payments and email | Stripe (test mode), Resend |
 | File storage | EdgeStore |
+| Hosting | Azure App Service and Azure SQL Database (API), Vercel (shop) |
+| CI/CD | GitHub Actions |
 | Validation and protection | Zod, Upstash rate limiting (shop), .NET rate limiting (employee login) |
-| Tests | xUnit, run on SQL Server in GitHub Actions |
+| Tests | xUnit, run on SQL Server in CI |
 
 ## What it does
 
@@ -49,7 +53,7 @@ Employee → Blazor warehouse  ── JWT ──────────┘
 - **Products:** search by name, edit and create.
 - **Employees:** Admin and HR can create accounts. Only an Admin can create another Admin.
 - **Password resets:** Admin and IT can issue a temporary password, which the employee must change at the next login.
-- **Login limit:** each account gets 5 login attempts per 5 minutes.
+- **Login protection:** each email gets 5 login attempts per 5 minutes. A failed login gives the same answer, and takes about the same time, whether or not the email exists.
 
 ## Running it locally
 
@@ -184,6 +188,15 @@ dotnet run -- create-admin admin@example.com
 
 It prints a temporary password, which must be changed at the first login.
 
+**Using the deployed API.** The app uses your local API unless you override the address. In PowerShell:
+
+```powershell
+$env:Api__BaseUrl = "https://<your-app>.azurewebsites.net"
+dotnet run
+```
+
+This works on the live data. To go back to the local API, run `Remove-Item Env:Api__BaseUrl` or open a new window.
+
 ## Tests
 
 ```sh
@@ -198,6 +211,49 @@ To run them on SQL Server yourself, set `BOOKY_TEST_SQLSERVER` to a connection s
 $env:BOOKY_TEST_SQLSERVER = "Server=(localdb)\MSSQLLocalDB;Trusted_Connection=True"
 dotnet test Booky.Api.Tests
 ```
+
+## Deployment
+
+Every push to `main` runs the API tests on SQL Server. If they pass, GitHub Actions publishes the API to Azure. The workflow is in [node.js.yml](.github/workflows/node.js.yml).
+
+| Part | Where it runs |
+|---|---|
+| API | Azure App Service (Linux, free F1 plan) |
+| Database | Azure SQL Database (free offer, pauses when idle) |
+
+There are no stored passwords between the parts:
+
+- **GitHub to Azure:** the workflow logs in with OpenID Connect. Azure only trusts runs on this repository's `main` branch.
+- **API to database:** the API logs in with its managed identity. It can read and write data, but not change or drop tables.
+
+Because of the free plans, the first request after a quiet period can take up to a minute while the database wakes up.
+
+### Settings
+
+The API needs these environment variables in App Service:
+
+| Name | Value |
+|---|---|
+| `ConnectionStrings__Default` | `Server=tcp:<server>.database.windows.net,1433;Database=booky;Authentication=Active Directory Managed Identity;Encrypt=True;Connect Timeout=90` |
+| `Jwt__Key` | A long random string that is not used anywhere else |
+| `InternalApiKey` | A long random string, the same as the shop's `INTERNAL_API_KEY` |
+
+The workflow needs the GitHub secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID`.
+
+### Migrations and the first admin
+
+The deployment does not run migrations, because the API isn't allowed to change tables. Run them from your own computer as the database's Microsoft Entra admin, before you deploy code that needs them. Your IP address must be allowed in the SQL server's firewall.
+
+In PowerShell, from the `Booky.Api` folder:
+
+```powershell
+$env:ConnectionStrings__Default = "Server=tcp:<server>.database.windows.net,1433;Database=booky;Authentication=Active Directory Interactive;Encrypt=True;Connect Timeout=90"
+dotnet ef database update
+dotnet run -- create-admin admin@example.com
+Remove-Item Env:ConnectionStrings__Default
+```
+
+A browser window opens for the login. Don't skip the last line, or later commands in that window will keep using the Azure database.
 
 ## Other commands
 
@@ -220,6 +276,9 @@ dotnet test Booky.Api.Tests
 | LocalDB won't start, and its log mentions "misaligned log IOs" | The SSD reports sectors larger than 4 KB, which SQL Server doesn't support. See [Microsoft's fix](https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/database-file-operations/troubleshoot-os-4kb-disk-sector-size). |
 | Every shop request returns 401 | `InternalApiKey` and `INTERNAL_API_KEY` differ, or one isn't set. |
 | "Internal Server Error" from the shop's API routes | The API isn't running, or `API_URL` has the wrong port. |
+| The deployed API is slow, times out or returns a 500 on the first request | The free database was paused. Wait a minute and try again. |
+| "Client with IP address ... is not allowed" from Azure SQL | Add your current IP address under **Networking** on the SQL server. |
+| The deploy job fails with `AADSTS700213` | The federated credential in Azure doesn't match the repository or branch. |
 | "User not found" when ordering | The logged-in email doesn't exist in the database. Sign up again. |
 | Admin login always fails | `ADMIN_HASHED_PASSWORD` must be the SHA-512 hash from step 2, not a bcrypt hash. |
 | `dotnet ef` says the build failed | Run `dotnet build` to see the compiler errors. |
@@ -228,7 +287,8 @@ dotnet test Booky.Api.Tests
 
 - Move review submission to the API.
 - Replace the single admin login with proper admin accounts.
-- Host the API publicly so the demo works again.
+- Connect the shop on Vercel to the Azure API so the demo works again.
+- Host the warehouse app.
 
 ## Project structure
 
@@ -253,5 +313,5 @@ Booky/
 ├── Booky.Warehouse/        # Blazor staff app
 │   ├── Components/         # Pages, layout and shared components
 │   └── Services/           # API clients and login state
-└── .github/workflows/      # CI
+└── .github/workflows/      # Tests, builds and API deployment
 ```

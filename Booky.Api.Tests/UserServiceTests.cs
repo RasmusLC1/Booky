@@ -72,7 +72,7 @@ public class UserServiceTests
     }
 
     [Fact]
-    public async Task VerifyLogin_UnknownEmail_ReportsEmailField()
+    public async Task VerifyLogin_UnknownEmail_DoesNotRevealThatEmailIsUnknown()
     {
         using var db = new TestDb();
         var sut = new UserService(db.Context, new CredentialService());
@@ -80,7 +80,7 @@ public class UserServiceTests
         var result = await sut.VerifyLoginAsync("nobody@b.com", "whatever");
 
         Assert.False(result.Success);
-        Assert.Equal("email", result.Field);
+        Assert.Equal("password", result.Field);
     }
 
     [Fact]
