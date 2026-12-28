@@ -3,6 +3,12 @@ public sealed class CredentialService
 {
     private const int WorkFactor = 12;
 
+    // Checked when no account matches, so both cases take about the same time    
+    private static readonly string DummyHash =
+        BCrypt.Net.BCrypt.HashPassword("no-such-account", WorkFactor);
+
+    private static readonly LoginResult Failed =
+        new(false, "password", "Wrong email or password");
     public static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
 
     public string Hash(string password) =>
@@ -11,19 +17,19 @@ public sealed class CredentialService
     // storedHash is null when no account matched the email
     public LoginResult Verify(string? storedHash, string password)
     {
-        if (string.IsNullOrWhiteSpace(storedHash))
-            return new(false, "email", "Email does not exist");
+        var accountExists = !string.IsNullOrWhiteSpace(storedHash);
 
         try
         {
-            if (!BCrypt.Net.BCrypt.Verify(password, storedHash))
-                return new(false, "password", "Invalid password");
+            // Always run BCrypt, even when there is no account to run in same time
+            var matches = BCrypt.Net.BCrypt.Verify(
+                password, accountExists ? storedHash : DummyHash);
 
-            return new(true);
+            return accountExists && matches ? new(true) : Failed;
         }
         catch (BCrypt.Net.SaltParseException)
         {
-            return new(false, "password", "Invalid password");
+            return Failed;
         }
     }
 }
