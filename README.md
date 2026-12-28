@@ -2,7 +2,7 @@
 
 An online bookstore I built to learn how a real shop fits together: accounts, payments, emails, downloads, an admin area and an internal tool for staff. It started as a Next.js app with a Node/Prisma backend. I have since moved the backend to a custom **ASP.NET Core Web API** and added a **Blazor** warehouse app for employees.
 
-**Live demo:** [booky-mu.vercel.app](https://booky-mu.vercel.app) *(currently down: the API now runs on Azure, but the shop on Vercel isn't connected to it yet)*
+**Live demo:** [booky-mu.vercel.app](https://booky-mu.vercel.app) *(on free hosting, so the first login or order can take up to a minute)*
 
 This is a portfolio project, not a real shop. Payments run in Stripe test mode, and the "DEMO Add Order" button adds a book to your account without paying.
 
@@ -14,7 +14,7 @@ Customer → Next.js shop      ── service key ──┐
 Employee → Blazor warehouse  ── JWT ──────────┘
 ```
 
-The API runs on Azure App Service with an Azure SQL database. See [Deployment](#deployment).
+The shop runs on Vercel, and the API on Azure App Service with an Azure SQL database. The warehouse app only runs locally for now. See [Deployment](#deployment).
 
 - **Booky.Api** owns the data and business rules: orders, users, employees, products, reviews, password resets and downloads.
 - **Booky.Frontend** is the customer shop and the `/admin` area. It handles login sessions with NextAuth, then calls the API from the server with a shared service key and the user's email. The API rejects shop requests without that key.
@@ -214,21 +214,23 @@ dotnet test Booky.Api.Tests
 
 ## Deployment
 
-Every push to `main` runs the API tests on SQL Server. If they pass, GitHub Actions publishes the API to Azure. The workflow is in [node.js.yml](.github/workflows/node.js.yml).
+Every push to `main` runs the API tests on SQL Server. If they pass, GitHub Actions publishes the API to Azure. The workflow is in [node.js.yml](.github/workflows/node.js.yml). Vercel builds and deploys the shop from the same push, without waiting for the tests.
 
 | Part | Where it runs |
 |---|---|
+| Shop | Vercel (Stockholm, close to the API) |
 | API | Azure App Service (Linux, free F1 plan) |
 | Database | Azure SQL Database (free offer, pauses when idle) |
 
-There are no stored passwords between the parts:
+The parts trust each other in different ways:
 
-- **GitHub to Azure:** the workflow logs in with OpenID Connect. Azure only trusts runs on this repository's `main` branch.
-- **API to database:** the API logs in with its managed identity. It can read and write data, but not change or drop tables.
+- **GitHub to Azure:** the workflow logs in with OpenID Connect, so no password is stored. Azure only trusts runs on this repository's `main` branch.
+- **API to database:** the API logs in with its managed identity, also without a password. It can read and write data, but not change or drop tables.
+- **Shop to API:** every request carries the shared service key.
 
 Because of the free plans, the first request after a quiet period can take up to a minute while the database wakes up.
 
-### Settings
+### API settings
 
 The API needs these environment variables in App Service:
 
@@ -239,6 +241,24 @@ The API needs these environment variables in App Service:
 | `InternalApiKey` | A long random string, the same as the shop's `INTERNAL_API_KEY` |
 
 The workflow needs the GitHub secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID`.
+
+### Shop settings
+
+In the Vercel project:
+
+- Set **Root Directory** to `Booky.Frontend`.
+- Set the function region to one close to the API.
+- Add the variables from [Start the shop](#2-start-the-shop) as environment variables, with these differences:
+
+| Name | Value |
+|---|---|
+| `API_URL` | The API's address on Azure, without a `/` at the end |
+| `INTERNAL_API_KEY` | The same as `InternalApiKey` in App Service |
+| `NEXT_PUBLIC_SERVER_URL`, `NEXTAUTH_URL` | The shop's public address |
+| `NEXTAUTH_SECRET` | A new value, not the local one |
+| `STRIPE_WEBHOOK_SECRET` | From a webhook in the Stripe dashboard that sends `charge.succeeded` to `https://<your-shop>/webhooks/stripe` |
+
+Vercel only uses changed variables after a new deployment.
 
 ### Migrations and the first admin
 
@@ -279,6 +299,8 @@ A browser window opens for the login. Don't skip the last line, or later command
 | The deployed API is slow, times out or returns a 500 on the first request | The free database was paused. Wait a minute and try again. |
 | "Client with IP address ... is not allowed" from Azure SQL | Add your current IP address under **Networking** on the SQL server. |
 | The deploy job fails with `AADSTS700213` | The federated credential in Azure doesn't match the repository or branch. |
+| Vercel says "No Next.js version detected" | **Root Directory** isn't set to `Booky.Frontend`. |
+| "Failed to parse URL from undefined/api/..." | `API_URL` isn't set. On Vercel, redeploy after adding it. |
 | "User not found" when ordering | The logged-in email doesn't exist in the database. Sign up again. |
 | Admin login always fails | `ADMIN_HASHED_PASSWORD` must be the SHA-512 hash from step 2, not a bcrypt hash. |
 | `dotnet ef` says the build failed | Run `dotnet build` to see the compiler errors. |
@@ -287,7 +309,6 @@ A browser window opens for the login. Don't skip the last line, or later command
 
 - Move review submission to the API.
 - Replace the single admin login with proper admin accounts.
-- Connect the shop on Vercel to the Azure API so the demo works again.
 - Host the warehouse app.
 
 ## Project structure
