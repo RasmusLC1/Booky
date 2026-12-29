@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Backend.Api.Extensions;
 using Microsoft.AspNetCore.Authorization;
+using Booky.Contracts;
 
 [ApiController]
 [Route("api/products")]
@@ -44,4 +45,12 @@ public class FrontendProductsController(ProductService products) : ProductContro
         var deleted = await Products.DeleteAsync(id, ct);
         return deleted ? NoContent() : NotFound();
     }
+
+    [Authorize(Policy = ServiceCollectionExtensions.ShopAdminPolicy)]
+    public override Task<IActionResult> Create(CreateProductRequest req, CancellationToken ct = default)
+        => base.Create(req, ct);
+
+    [Authorize(Policy = ServiceCollectionExtensions.ShopAdminPolicy)]
+    public override Task<IActionResult> Update(string id, UpdateProductRequest req, CancellationToken ct = default)
+        => base.Update(id, req, ct);
 }

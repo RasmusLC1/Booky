@@ -67,7 +67,7 @@ public static class ServiceCollectionExtensions
         services.AddAuthorization(options =>
             options.AddPolicy(ShopAdminPolicy, policy => policy
                 .RequireRole(EmployeeRoles.Admin)
-                .RequireAssertion(ctx => ctx.User.HasClaim("pwd_change", "false"))));
+                .RequireAssertion(ctx => !ctx.User.HasClaim("pwd_change", "true"))));
         return services;
     }
 }
