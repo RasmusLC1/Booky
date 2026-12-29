@@ -1,10 +1,8 @@
 using System.Net;
 using Microsoft.AspNetCore.Mvc;
-
-public record LoginRequest(string? Email, string? Password);
-public record EnsureUserRequest(string? Email, string? Name);
-public record ResetPasswordRequest(string? Token, string? NewPassword);
-public record RegisterRequest(string? Email, string? Username, string? Password);
+using Booky.Contracts;
+using Backend.Api.Extensions;
+using Microsoft.AspNetCore.Authorization;
 
 [ApiController]
 [Route("api/users")]
@@ -70,6 +68,7 @@ public class UsersController(UserService users, PasswordResetService passwordRes
         return user is null ? NotFound() : Ok(user);
     }
 
+    [Authorize(Policy = ServiceCollectionExtensions.ShopAdminPolicy)]
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteUser(string id, CancellationToken ct = default)
     {

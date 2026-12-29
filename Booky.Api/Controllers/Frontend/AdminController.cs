@@ -1,8 +1,15 @@
 using Microsoft.AspNetCore.Mvc;
+using Booky.Contracts;
+using Backend.Api.Extensions;
+using Microsoft.AspNetCore.Authorization;
+
 
 [ApiController]
+[Authorize(Policy = ServiceCollectionExtensions.ShopAdminPolicy)]
 [Route("api/admin")]
-public class AdminController(AdminService adminService) : ControllerBase
+public class AdminController(AdminService adminService,
+                            EmployeeService employees,
+                            IConfiguration config) : ControllerBase
 {
     [HttpGet("dashboard")]
     public async Task<IActionResult> Dashboard(CancellationToken ct = default)
@@ -38,4 +45,48 @@ public class AdminController(AdminService adminService) : ControllerBase
         var users = await adminService.GetAdminUsersAsync(ct);
         return Ok(users);
     }
+
+    [AllowAnonymous]
+    [HttpPost("verify-login")]
+    public async Task<IActionResult> VerifyLogin(EmployeeLoginRequest req,
+                                                LoginRateLimiter loginRateLimiter,
+                                                    CancellationToken ct)
+    {
+        if (!loginRateLimiter.TryAttempt(req.Email))
+        {
+            return StatusCode(StatusCodes.Status429TooManyRequests, new EmployeeLoginResponse(
+                Success: false,
+                Error: "Too many login attempts. Try again in a few minutes."));
+        }
+
+        var result = await employees.VerifyLoginAsync(req.Email, req.Password);
+
+        if (!result.Success)
+        {
+            return Unauthorized(new EmployeeLoginResponse(
+                Success: false,
+                Field: result.Field,
+                Error: result.Error));
+        }
+
+        var employee = await employees.GetEmployeeByEmail(req.Email, ct);
+
+        if (employee is null || employee.Role != EmployeeRoles.Admin)
+        {
+            return Unauthorized(new EmployeeLoginResponse(
+                Success: false,
+                Field: "password",
+                Error: "Wrong email or password"));
+        }
+        var token = CreateJWTToken.CreateJwt(
+                                        employee.Email.Trim().ToLowerInvariant(),
+                                        employee.Role, config,
+                                        employee.MustChangePassword);
+
+        return Ok(new EmployeeLoginResponse(Success: true, Token: token, MustChangePassword: employee.MustChangePassword));
+
+    }
+
+    [HttpGet("me")]
+    public IActionResult Me() => NoContent();
 }

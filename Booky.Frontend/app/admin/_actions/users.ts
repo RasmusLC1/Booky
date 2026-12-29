@@ -1,6 +1,6 @@
 "use server";
 
-import { requireAdmin } from "@/lib/adminAuth";
+import { adminHeaders, requireAdmin } from "@/lib/adminAuth";
 
 export async function deleteUser(
   id: string
@@ -11,9 +11,7 @@ export async function deleteUser(
     `${process.env.API_URL}/api/users/${encodeURIComponent(id)}`,
     {
       method: "DELETE",
-      headers: {
-        "X-Internal-Key": process.env.INTERNAL_API_KEY!,
-      },
+      headers: await adminHeaders(),
       cache: "no-store",
     }
   );

@@ -2,12 +2,13 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Backend.Api.Utility;
+using Booky.Contracts;
 
 namespace Backend.Api.Extensions;
 
 public static class ServiceCollectionExtensions
 {
+    public const string ShopAdminPolicy = "ShopAdmin";
     public static IServiceCollection AddBookyDatabase(
         this IServiceCollection services,
         IConfiguration configuration)
@@ -63,7 +64,10 @@ public static class ServiceCollectionExtensions
                 };
             });
 
-        services.AddAuthorization();
+        services.AddAuthorization(options =>
+            options.AddPolicy(ShopAdminPolicy, policy => policy
+                .RequireRole(EmployeeRoles.Admin)
+                .RequireAssertion(ctx => !ctx.User.HasClaim("pwd_change", "true"))));
         return services;
     }
 }

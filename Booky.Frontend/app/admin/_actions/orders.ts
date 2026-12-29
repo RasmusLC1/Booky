@@ -1,6 +1,6 @@
 "use server";
 
-import { requireAdmin } from "@/lib/adminAuth";
+import { adminHeaders, requireAdmin } from "@/lib/adminAuth";
 
 export async function deleteOrder(id: string): Promise<{ deleted: boolean; notFound?: boolean }> {
   await requireAdmin();
@@ -9,9 +9,7 @@ export async function deleteOrder(id: string): Promise<{ deleted: boolean; notFo
     `${process.env.API_URL}/api/admin/orders/${encodeURIComponent(id)}`,
     {
       method: "DELETE",
-      headers: {
-        "X-Internal-Key": process.env.INTERNAL_API_KEY!,
-      },
+      headers: await adminHeaders(),
       cache: "no-store",
     }
   );

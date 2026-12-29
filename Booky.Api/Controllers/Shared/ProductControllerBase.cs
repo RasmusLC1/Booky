@@ -30,7 +30,7 @@ public abstract class ProductControllerBase(ProductService products) : Controlle
         => Ok(await Products.GetAllAsync(ct));
 
     [HttpPost]
-    public async Task<IActionResult> Create(CreateProductRequest req, CancellationToken ct = default)
+    public virtual async Task<IActionResult> Create(CreateProductRequest req, CancellationToken ct = default)
     {
          if (req.PriceInCents < 0)
         {
@@ -48,7 +48,7 @@ public abstract class ProductControllerBase(ProductService products) : Controlle
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(
+    public virtual async Task<IActionResult> Update(
         string id,
         UpdateProductRequest req,
         CancellationToken ct = default)
