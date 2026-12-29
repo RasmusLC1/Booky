@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Booky.Contracts;
+using Backend.Api.Extensions;
+using Microsoft.AspNetCore.Authorization;
 
 [ApiController]
 public abstract class ProductControllerBase(ProductService products) : ControllerBase
@@ -29,6 +31,7 @@ public abstract class ProductControllerBase(ProductService products) : Controlle
     public async Task<IActionResult> All(CancellationToken ct = default)
         => Ok(await Products.GetAllAsync(ct));
 
+    [Authorize(Policy = ServiceCollectionExtensions.ShopAdminPolicy)]
     [HttpPost]
     public async Task<IActionResult> Create(CreateProductRequest req, CancellationToken ct = default)
     {
@@ -47,6 +50,7 @@ public abstract class ProductControllerBase(ProductService products) : Controlle
         return CreatedAtAction(nameof(byid), new { id }, new { id });
     }
 
+    [Authorize(Policy = ServiceCollectionExtensions.ShopAdminPolicy)]
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(
         string id,

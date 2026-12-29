@@ -1,9 +1,14 @@
 using Microsoft.AspNetCore.Mvc;
+using Backend.Api.Extensions;
+using Microsoft.AspNetCore.Authorization;
 
 [ApiController]
 [Route("api/products")]
 public class FrontendProductsController(ProductService products) : ProductControllerBase(products)
 {
+    public record SetAvailabilityRequest(bool IsAvailableForPurchase);
+
+
     [HttpGet("popular")]
     public async Task<IActionResult> Popular([FromQuery] int take = 3, CancellationToken ct = default)
         => Ok(await Products.GetPopularAsync(take, ct));
@@ -12,6 +17,7 @@ public class FrontendProductsController(ProductService products) : ProductContro
     public async Task<IActionResult> Newest([FromQuery] int take = 3, CancellationToken ct = default)
         => Ok(await Products.GetNewestAsync(take, ct));
 
+    [Authorize(Policy = ServiceCollectionExtensions.ShopAdminPolicy)]
     [HttpGet("{id}/download")]
     public async Task<IActionResult> Download(string id, CancellationToken ct = default)
     {
@@ -20,9 +26,7 @@ public class FrontendProductsController(ProductService products) : ProductContro
     }
 
 
-
-    public record SetAvailabilityRequest(bool IsAvailableForPurchase);
-
+    [Authorize(Policy = ServiceCollectionExtensions.ShopAdminPolicy)]
     [HttpPatch("{id}/availability")]
     public async Task<IActionResult> SetAvailability(
         string id,
@@ -33,7 +37,7 @@ public class FrontendProductsController(ProductService products) : ProductContro
         return updated ? NoContent() : NotFound();
     }
 
-
+    [Authorize(Policy = ServiceCollectionExtensions.ShopAdminPolicy)]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(string id, CancellationToken ct = default)
     {
