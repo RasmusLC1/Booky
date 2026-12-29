@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/adminAuth";
+import { adminHeaders, requireAdmin } from "@/lib/adminAuth";
 
 const addSchema = z.object({
   name: z.string().min(1),
@@ -20,11 +20,10 @@ const editSchema = addSchema.extend({
   imagePath: z.string().url().optional().or(z.literal("")),
 });
 
-function apiHeaders(extra?: Record<string, string>) {
+async function apiHeaders() {
   return {
     "Content-Type": "application/json",
-    "X-Internal-Key": process.env.INTERNAL_API_KEY!,
-    ...extra,
+    ...(await adminHeaders()),
   };
 }
 
@@ -44,7 +43,7 @@ export async function addProduct(_prevState: unknown, formData: FormData) {
 
   const res = await fetch(`${process.env.API_URL}/api/products`, {
     method: "POST",
-    headers: apiHeaders(),
+    headers: await apiHeaders(),
     body: JSON.stringify(parsed.data),
     cache: "no-store",
   });
@@ -67,7 +66,7 @@ export async function toggleProductAvailability(
     `${process.env.API_URL}/api/products/${encodeURIComponent(id)}/availability`,
     {
       method: "PATCH",
-      headers: apiHeaders(),
+      headers: await apiHeaders(),
       body: JSON.stringify({ isAvailableForPurchase }),
       cache: "no-store",
     }
@@ -89,7 +88,7 @@ export async function deleteProduct(
     `${process.env.API_URL}/api/products/${encodeURIComponent(id)}`,
     {
       method: "DELETE",
-      headers: apiHeaders(),
+      headers: await apiHeaders(),
       cache: "no-store",
     }
   );
@@ -128,7 +127,7 @@ export async function updateProduct(
     `${process.env.API_URL}/api/products/${encodeURIComponent(id)}`,
     {
       method: "PUT",
-      headers: apiHeaders(),
+      headers: await apiHeaders(),
       body: JSON.stringify(payload),
       cache: "no-store",
     }

@@ -6,27 +6,40 @@
       "static/css/app/layout.css",
       "static/chunks/app/layout.js"
     ],
-    "/(customerFacing)/layout": [
+    "/admin/layout": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/(customerFacing)/layout.js"
+      "static/chunks/app/admin/layout.js"
     ],
-    "/(customerFacing)/page": [
+    "/admin/loading": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/css/app/(customerFacing)/page.css",
-      "static/chunks/app/(customerFacing)/page.js"
+      "static/chunks/app/admin/loading.js"
     ],
-    "/api/getProductReview/[productid]/route": [
+    "/admin/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/api/getProductReview/[productid]/route.js"
+      "static/chunks/app/admin/page.js"
     ],
-    "/(customerFacing)/products/page": [
+    "/admin/api/edgestore/[...edgestore]/route": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/css/app/(customerFacing)/products/page.css",
-      "static/chunks/app/(customerFacing)/products/page.js"
+      "static/chunks/app/admin/api/edgestore/[...edgestore]/route.js"
+    ],
+    "/admin-login/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/admin-login/page.js"
+    ],
+    "/admin/products/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/admin/products/page.js"
+    ],
+    "/api/auth/[...nextauth]/route": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/api/auth/[...nextauth]/route.js"
     ]
   }
 }

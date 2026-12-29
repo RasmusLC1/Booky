@@ -22,6 +22,7 @@ import {
   ActiveToggleDropdownItem,
   DeleteDropdownItem,
 } from "./_components/ProductActions";
+import { adminHeaders } from "@/lib/adminAuth";
 
 interface AdminProductDto {
   id: string;
@@ -33,9 +34,7 @@ interface AdminProductDto {
 
 async function getAdminProducts(): Promise<AdminProductDto[]> {
   const res = await fetch(`${process.env.API_URL}/api/admin/products`, {
-    headers: {
-      "X-Internal-Key": process.env.INTERNAL_API_KEY!,
-    },
+    headers: await adminHeaders(),
     cache: "no-store",
   });
 

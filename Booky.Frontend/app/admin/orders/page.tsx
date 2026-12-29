@@ -15,6 +15,7 @@ import {
 } from "../../../components/ui/dropdown-menu";
 import { MoreVertical } from "lucide-react";
 import { DeleteDropDownItem } from "./_components/OrderActions";
+import { adminHeaders } from "@/lib/adminAuth";
 
 interface AdminOrderDto {
   id: string;
@@ -25,9 +26,7 @@ interface AdminOrderDto {
 
 async function getOrders(): Promise<AdminOrderDto[]> {
   const res = await fetch(`${process.env.API_URL}/api/admin/orders`, {
-    headers: {
-      "X-Internal-Key": process.env.INTERNAL_API_KEY!,
-    },
+    headers: await adminHeaders(),
     cache: "no-store",
   });
 

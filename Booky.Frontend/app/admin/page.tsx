@@ -6,6 +6,7 @@ import {
   CardTitle,
 } from "../../components/ui/card";
 import { formatNumber, formatCurrency } from "../../lib/formatters";
+import { adminHeaders } from "@/lib/adminAuth";
 
 interface AdminDashboardDto {
   sales: {
@@ -24,9 +25,7 @@ interface AdminDashboardDto {
 
 async function getDashboardData(): Promise<AdminDashboardDto> {
   const res = await fetch(`${process.env.API_URL}/api/admin/dashboard`, {
-    headers: {
-      "X-Internal-Key": process.env.INTERNAL_API_KEY!,
-    },
+    headers: await adminHeaders(),
     cache: "no-store",
   });
 

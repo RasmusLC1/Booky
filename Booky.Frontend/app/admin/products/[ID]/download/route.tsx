@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { adminHeaders } from "@/lib/adminAuth";
 
 export async function GET(
   req: NextRequest,
@@ -13,9 +14,7 @@ export async function GET(
   const upstream = await fetch(
     `${process.env.API_URL}/api/products/${encodeURIComponent(id)}/download`,
     {
-      headers: {
-        "X-Internal-Key": process.env.INTERNAL_API_KEY!,
-      },
+      headers: await adminHeaders(),
       cache: "no-store",
       signal: req.signal,
     }

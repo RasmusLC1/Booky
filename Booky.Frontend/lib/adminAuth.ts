@@ -1,28 +1,37 @@
-import { headers } from "next/headers";
-import { isValidPassword } from "./isValidPassword";
+import { cookies } from "next/headers";
 
-// Checks an HTTP Basic "Authorization" header against the admin login in .env
-export async function isAdmin(authHeader: string | null): Promise<boolean> {
-  const [scheme, encoded] = authHeader?.split(" ") ?? [];
-  if (scheme?.toLowerCase() !== "basic" || !encoded) return false;
+export const ADMIN_COOKIE = "booky_admin";
 
-  const credentials = Buffer.from(encoded, "base64").toString();
-  const separator = credentials.indexOf(":");
-  if (separator < 0) return false;
+// Asks the API, so the shop never decides for itself who is an admin
+export async function isAdmin(token: string | undefined): Promise<boolean> {
+  if (!token) return false;
 
-  const expectedUser = process.env.ADMIN_USERNAME;
-  const expectedHash = process.env.ADMIN_HASHED_PASSWORD;
-  if (!expectedUser || !expectedHash) return false;
-
-  return (
-    credentials.slice(0, separator) === expectedUser &&
-    (await isValidPassword(credentials.slice(separator + 1), expectedHash))
-  );
+  try {
+    const res = await fetch(`${process.env.API_URL}/api/admin/me`, {
+      headers: {
+        "X-Internal-Key": process.env.INTERNAL_API_KEY!,
+        Authorization: `Bearer ${token}`,
+      },
+      cache: "no-store", // never reuse an old answer
+    });
+    return res.ok;
+  } catch {
+    return false; // API unavailable: keep the door closed
+  }
 }
 
-// Server actions can be called from any URL, so the /admin middleware alone doesn't protect them
 export async function requireAdmin(): Promise<void> {
-  if (!(await isAdmin((await headers()).get("authorization")))) {
-    throw new Error("Unauthorized");
-  }
+  const token = (await cookies()).get(ADMIN_COOKIE)?.value;
+  if (!(await isAdmin(token))) throw new Error("Unauthorized");
+}
+
+// For every admin request to the API
+export async function adminHeaders(): Promise<Record<string, string>> {
+  const token = (await cookies()).get(ADMIN_COOKIE)?.value;
+  if (!token) throw new Error("Unauthorized");
+
+  return {
+    "X-Internal-Key": process.env.INTERNAL_API_KEY!,
+    Authorization: `Bearer ${token}`,
+  };
 }

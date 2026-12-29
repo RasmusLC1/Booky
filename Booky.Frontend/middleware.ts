@@ -1,18 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isAdmin } from "./lib/adminAuth";
 import { isRateLimited } from "./lib/rateLimit";
+import { ADMIN_COOKIE, isAdmin } from "./lib/adminAuth";
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   // The admin area uses the browser's built-in login
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
-    if (await isAdmin(req.headers.get("authorization"))) return;
+    // Valid admin token in the cookie: continue to the page
+    if (await isAdmin(req.cookies.get(ADMIN_COOKIE)?.value)) return;
 
-    return new NextResponse("Unauthorized", {
-      status: 401,
-      headers: { "WWW-Authenticate": "Basic" },
-    });
+    // Otherwise: go to the login page
+    return NextResponse.redirect(new URL("/admin-login", req.url));
   }
 
   // Only submissions are limited (logins, sign-ups, password resets, orders), not page views
@@ -33,6 +32,7 @@ export const config = {
   matcher: [
     "/admin",
     "/admin/:path*",
+    "/admin-login",
     "/login",
     "/signup",
     "/requestpasswordreset",
